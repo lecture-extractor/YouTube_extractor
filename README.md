@@ -1,0 +1,145 @@
+# AI-Powered Lecture Content Extractor (Phase 1)
+
+A production-grade Python CLI application that processes a local MP4 educational lecture video and extracts all educationally significant visual content (slide changes, new bullet points, whiteboard writing, diagrams, equations, code updates) while minimizing duplicate frames and ignoring background noise.
+
+This is Phase 1 of the larger **AI-Powered YouTube Lecture to PPT/PDF Converter** project.
+
+---
+
+## Features
+
+- **Low-Memory Streaming Architecture**: Reads videos frame-by-frame using OpenCV generators without loading the entire video into RAM. Maintains only the current frame, previous frame, and last accepted frame in memory.
+- **Combined Change-Detection Score**: Integrates four metrics to capture different scales of visual transitions:
+  - **SSIM (Structural Similarity)**: Detects large layout shifts and slide transitions.
+  - **Image Perceptual Hash (dhash)**: Evaluates layout/structural identity.
+  - **Pixel Difference**: Detects raw intensity modifications.
+  - **Text Region Edge Density (Laplacian/Sobel)**: Tracks localized additions of high-contrast lines (new bullet points, math derivations, whiteboard strokes, code lines).
+- **Noise Mitigation**:
+  - Exclude customizable coordinate bounding boxes (e.g. presenter webcam).
+  - Mask out video player control panels (typically bottom 8% of the frame).
+  - Filter out mouse cursor movements via min-changed-area thresholds.
+- **Heuristic-Based Change Classifier**: Inspects change contours and pixel profiles to classify events into:
+  - `new_slide`
+  - `bullet_update`
+  - `code_update`
+  - `equation_update`
+  - `whiteboard_update`
+  - `graph_update`
+  - `chart_update`
+  - `diagram_update`
+  - `content_reveal`
+- **Interactive CLI & Rich Logging**: Renders real-time progress bar, extraction speeds (FPS), ETA, and counts of unique slides. Comprehensive activity details are written to `logs/app.log`.
+
+---
+
+## Directory Structure
+
+```
+project/
+│
+├── input/                      # Input video directory
+├── outputs/                    # Extracted content outputs
+│   ├── slides/                 # Saved slide images (chronological)
+│   └── slide_metadata.json     # Chronological JSON metadata
+│
+├── logs/
+│   └── app.log                 # Comprehensive system log
+│
+├── services/
+│   ├── __init__.py
+│   ├── frame_extractor.py      # Video validation, metadata, & streaming
+│   ├── slide_detector.py       # Custom SSIM/Hash/Pixel/Edge change analyzer
+│   └── change_classifier.py    # CV heuristic-based change classifier
+│
+├── main.py                     # CLI Orchestrator and entry point
+├── requirements.txt            # System dependencies
+└── README.md                   # Project documentation
+```
+
+---
+
+## Installation
+
+1. Ensure Python 3.8+ is installed.
+2. Install the required dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+---
+
+## Usage
+
+Run the extractor by passing the path of your lecture video to `main.py`:
+
+```bash
+python main.py --video path/to/lecture.mp4
+```
+
+### CLI Options
+
+| Argument | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `--video` | `str` | *Required* | Path to the local MP4 lecture video file. |
+| `--output-dir` | `str` | `outputs` | Directory where slides and metadata will be saved. |
+| `--interval` | `float` | `1.0` | Frame sampling rate in seconds. |
+| `--sensitivity` | `str` | `medium` | Sensitivity level: `low`, `medium`, or `high`. |
+| `--webcam-regions` | `float` | `None` | Ignore boxes: `ymin xmin ymax xmax` (normalized 0.0 - 1.0). Can declare multiple. |
+| `--ignore-bottom` | `float` | `0.08` | Percentage of the bottom screen to ignore (for player controls). |
+| `--ignore-top` | `float` | `0.0` | Percentage of the top screen to ignore (for header bars). |
+
+### Examples
+
+**Standard Run:**
+```bash
+python main.py --video input/lecture_01.mp4
+```
+
+**High Sensitivity Run (Captures tiny whiteboard strokes / single symbols):**
+```bash
+python main.py --video input/lecture_01.mp4 --sensitivity high --interval 0.5
+```
+
+**Masking out a Speaker Webcam (Located in bottom-right corner, 75% to 100% of height and width):**
+```bash
+python main.py --video input/lecture_01.mp4 --webcam-regions 0.75 0.75 1.0 1.0
+```
+
+---
+
+## Metadata Output Schema
+
+Once processing is complete, `outputs/slide_metadata.json` is generated:
+
+```json
+[
+    {
+        "slide_id": 1,
+        "timestamp": "00:00:00",
+        "change_type": "new_slide",
+        "file": "slides/slide_0001.jpg"
+    },
+    {
+        "slide_id": 2,
+        "timestamp": "00:01:12",
+        "change_type": "bullet_update",
+        "file": "slides/slide_0002.jpg"
+    },
+    {
+        "slide_id": 3,
+        "timestamp": "00:01:45",
+        "change_type": "code_update",
+        "file": "slides/slide_0003.jpg"
+    }
+]
+```
+
+---
+
+## Future Compatibility (Roadmap to Phase 2+)
+
+The modular design allows seamless integration with downstream components:
+1. **OCR Processing**: Integrate `EasyOCR` or `Tesseract` inside `ChangeClassifier` or post-extraction services to extract raw text, equations, and code blocks from the saved slides.
+2. **AI Refinement (Gemini / OpenAI API)**: Pass the sequential slides and CV classification results to an LLM / VLM to refine classifications, generate lecture outlines, and draft slide transcripts.
+3. **Document Generation**: Integrate `python-pptx` and `reportlab` to compile the saved chronological slides directly into PowerPoint slides or PDF documents.
+4. **Cloud / Queue Architecture**: Wrap the main processing loop in a celery background task for asynchronous web application deployments.
