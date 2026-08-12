@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lecture Content Extractor - Comprehensive Operations & Deployment Guide</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        margin: 40px;
+        background-color: #ffffff;
+    }
+    h1 {
+        color: #1a56db;
+        border-bottom: 2px solid #1a56db;
+        padding-bottom: 10px;
+        margin-top: 0;
+        font-size: 26pt;
+    }
+    h2 {
+        color: #2c3e50;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 5px;
+        margin-top: 30px;
+        font-size: 18pt;
+    }
+    h3 {
+        color: #16a085;
+        margin-top: 20px;
+        font-size: 14pt;
+    }
+    p, li {
+        font-size: 11pt;
+    }
+    ul, ol {
+        margin-left: 20px;
+    }
+    code {
+        font-family: 'Courier New', Courier, monospace;
+        background-color: #f4f6f7;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-size: 10.5pt;
+    }
+    pre {
+        font-family: 'Courier New', Courier, monospace;
+        background-color: #f4f6f7;
+        padding: 15px;
+        border-left: 4px solid #1a56db;
+        border-radius: 4px;
+        overflow-x: auto;
+        font-size: 10pt;
+        line-height: 1.4;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: left;
+        font-size: 10.5pt;
+    }
+    th {
+        background-color: #f2f4f4;
+        color: #2c3e50;
+        font-weight: bold;
+    }
+    .note {
+        background-color: #ebf5fb;
+        border-left: 4px solid #3498db;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 4px;
+    }
+    .warning {
+        background-color: #fef9e7;
+        border-left: 4px solid #f1c40f;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 4px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Lecture Content Extractor</h1>
+<p style="font-size: 13pt; color: #555; font-style: italic;">Comprehensive Operations, Deployment, Git Committing, &amp; Monitoring Guide</p>
+
+<hr style="border: 0; border-top: 1px solid #ccc; margin: 20px 0;">
+
+<h2>1. System Architecture Overview</h2>
+<p>The <strong>Lecture Content Extractor</strong> is a high-performance, asynchronous pipeline built to extract slides, transcribe text via OCR, generate PowerPoint slides, export them to PDF format, and upload the outputs to Cloudflare R2 storage. Monitoring is fully integrated via Prometheus and Grafana.</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Service</th>
+            <th>Role</th>
+            <th>Default Port</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>FastAPI Backend</strong></td>
+            <td>REST API handling job creation, status querying, downloads, and metrics scraper route.</td>
+            <td><code>8000</code></td>
+        </tr>
+        <tr>
+            <td><strong>Celery Worker</strong></td>
+            <td>Background consumer executing slide detection, OCR processing, PPTX generation, and PDF export.</td>
+            <td>N/A</td>
+        </tr>
+        <tr>
+            <td><strong>Redis</strong></td>
+            <td>Message broker for Celery and cache storage for runtime job status metrics.</td>
+            <td><code>6379</code></td>
+        </tr>
+        <tr>
+            <td><strong>PostgreSQL</strong></td>
+            <td>Persistent database storing job metadata and schema logs.</td>
+            <td><code>5432</code></td>
+        </tr>
+        <tr>
+            <td><strong>Prometheus</strong></td>
+            <td>Time-series database scraping API metrics from backend on <code>/metrics</code>.</td>
+            <td><code>9090</code></td>
+        </tr>
+        <tr>
+            <td><strong>Grafana</strong></td>
+            <td>Visualization dashboard for tracking jobs, failures, and phase latency.</td>
+            <td><code>3000</code></td>
+        </tr>
+        <tr>
+            <td><strong>Frontend (V2)</strong></td>
+            <td>Single-page production-grade visual UI built with vanilla JS and CSS.</td>
+            <td><code>8080</code> (Local Web Server)</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="note">
+    <strong>Note:</strong> The Celery worker runs visual change analysis first. To track pipeline performance without worker process limitations, step execution times are recorded in Redis and served dynamically by FastAPI on <code>/metrics</code>.
+</div>
+
+---
+
+<h2>2. Opening & Running the Project Locally (Host Mode)</h2>
+<p>If you wish to run the individual components directly on your host machine without Docker Compose, use the following sequence:</p>
+
+<h3>Step 2.1: Spin up local Database and Broker</h3>
+<p>Ensure that PostgreSQL and Redis servers are running locally. On macOS, this can be managed via Homebrew:</p>
+<pre>brew services start postgresql
+brew services start redis</pre>
+
+<h3>Step 2.2: Configure Environment Variables</h3>
+<p>Create a <code>.env</code> file in the project root directory and define the configurations:</p>
+<pre># Database
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/lecture_extractor
+
+# Redis
+REDIS_URL=redis://localhost:6379/0
+
+# OCR Settings (choose easyocr or paddleocr)
+OCR_ENGINE=easyocr
+
+# Cloudflare R2 Storage (Fill in with your details)
+R2_ACCESS_KEY_ID=your_access_key_id
+R2_SECRET_ACCESS_KEY=your_secret_access_key
+R2_ENDPOINT_URL=https://&lt;account_id&gt;.r2.cloudflarestorage.com
+R2_BUCKET_NAME=your_bucket_name</pre>
+
+<h3>Step 2.3: Run Database Migrations</h3>
+<p>Execute Alembic to upgrade your database schema to the latest version:</p>
+<pre>alembic upgrade head</pre>
+
+<h3>Step 2.4: Launch the FastAPI Backend</h3>
+<p>Run the FastAPI application locally using Uvicorn:</p>
+<pre>python3 -m uvicorn backend.main:app --port 8000</pre>
+
+<h3>Step 2.5: Launch the Celery Worker</h3>
+<p>Run the Celery task consumer in a new terminal window:</p>
+<pre>python3 -m celery -A services.queue_manager:celery_app worker --loglevel=info --pool=solo --concurrency=1</pre>
+
+<h3>Step 2.6: Host and Open the Frontend V2</h3>
+<p>Serve the static files under <code>frontend_v2/</code> using Python's built-in web server:</p>
+<pre>python3 -m http.server 8080 --directory frontend_v2</pre>
+<p>Open your web browser and navigate to: <code>http://localhost:8080</code></p>
+
+---
+
+<h2>3. Deployment via Docker Compose</h2>
+<p>To containerize and spin up the complete stack (including databases, queues, application servers, and monitoring dashboards) with a single command:</p>
+
+<h3>Step 3.1: Build and Run the Stack</h3>
+<p>Run the following command in the project root containing <code>docker-compose.yml</code>:</p>
+<pre>docker-compose up --build -d</pre>
+
+<h3>Step 3.2: Verify running containers</h3>
+<pre>docker-compose ps</pre>
+
+<h3>Step 3.3: Inspect Migration & Server Logs</h3>
+<pre>docker-compose logs -f backend
+docker-compose logs -f worker</pre>
+
+<h3>Step 3.4: Stopping the Containers</h3>
+<p>To stop all running services and remove networks:</p>
+<pre>docker-compose down</pre>
+<p>To stop and also erase database and redis volume data:</p>
+<pre>docker-compose down -v</pre>
+
+---
+
+<h2>4. Git Workflow & Committing to GitHub</h2>
+<p>Follow these steps to initialize a git repository, handle exclusions, and commit files to GitHub:</p>
+
+<h3>Step 4.1: Review the <code>.gitignore</code> File</h3>
+<p>Ensure that a <code>.gitignore</code> is present in the project root containing:</p>
+<pre># Environments
+.env
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# OS Files
+.DS_Store
+
+# Outputs and Logs
+outputs/
+logs/
+temp/
+input/</pre>
+<p><em>This prevents private API keys, heavy output videos/slides, and local logs from leak-exposing onto GitHub.</em></p>
+
+<h3>Step 4.2: Initialize and Add Files</h3>
+<pre># Initialize git repository
+git init
+
+# Add all files to staging index
+git add .</pre>
+
+<h3>Step 4.3: Create First Commit</h3>
+<pre>git commit -m "feat: implement single-page UI, Cloudflare R2 storage, Dockerization, and Prometheus/Grafana monitoring"</pre>
+
+<h3>Step 4.4: Add Remote Repository and Push</h3>
+<p>Create a repository on GitHub (e.g. <code>lecture-extractor</code>) and link it:</p>
+<pre># Link remote repository (replace with your repository url)
+git remote add origin https://github.com/yourusername/lecture-extractor.git
+
+# Set active branch to main
+git branch -M main
+
+# Push files to GitHub
+git push -u origin main</pre>
+
+---
+
+<h2>5. Monitoring & Analytics Operations</h2>
+<p>The monitoring suite collects statistics regarding job execution statuses and phase durations.</p>
+
+<h3>Step 5.1: Check FastAPI Metrics Exposition</h3>
+<p>Verify that metrics are being correctly compiled and exposed in Prometheus text format by running:</p>
+<pre>curl http://localhost:8000/metrics</pre>
+<p>You should see key gauge variables such as <code>lecture_extractor_jobs_total</code> and average execution time gauges like <code>lecture_extractor_ocr_time_seconds</code>.</p>
+
+<h3>Step 5.2: Open Prometheus Dashboard</h3>
+<ul>
+    <li>URL: <code>http://localhost:9090</code></li>
+    <li>Use this dashboard to run raw PromQL queries on custom metrics, check target scrapes status under <em>Status &gt; Targets</em>, and debug metric values.</li>
+</ul>
+
+<h3>Step 5.3: Open Grafana Dashboard</h3>
+<ul>
+    <li>URL: <code>http://localhost:3000</code></li>
+    <li><strong>Credentials:</strong> Username: <code>admin</code> | Password: <code>admin</code></li>
+    <li><strong>Automatic Provisioning:</strong> The Prometheus datasource and the <strong>Lecture Video Extractor Performance &amp; Analytics</strong> dashboard are fully configured in the configuration volumes and load automatically on startup.</li>
+    <li><strong>Visualized Metrics:</strong>
+        <ul>
+            <li><strong>Jobs Tracker:</strong> Dynamic count cards showing Pending, Running, Completed, Failed, and Cancelled tasks.</li>
+            <li><strong>Failures Monitor:</strong> Aggregate counter tracking failed jobs over time.</li>
+            <li><strong>Processing Latency:</strong> A time-series chart showing the average duration in seconds for OCR processing, PowerPoint slide generation, PDF export, and total end-to-end execution.</li>
+        </ul>
+    </li>
+</ul>
+
+</body>
+</html>
