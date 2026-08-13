@@ -19,6 +19,22 @@ def check_yt_dlp_version():
     except ImportError:
         logger.error("bgutil-ytdlp-pot-provider plugin: NOT FOUND")
 
+    # Check if yt-dlp-ejs is available
+    try:
+        import yt_dlp_ejs
+        logger.info("yt-dlp-ejs package: INSTALLED and DISCOVERED")
+    except ImportError:
+        logger.error("yt-dlp-ejs package: NOT FOUND")
+
+    # Check for Deno runtime
+    import subprocess
+    try:
+        result = subprocess.run(["deno", "--version"], capture_output=True, text=True, check=True)
+        version = result.stdout.splitlines()[0] if result.stdout else "Unknown"
+        logger.info(f"JS Runtime (Deno): FOUND ({version})")
+    except Exception as e:
+        logger.error(f"JS Runtime (Deno): NOT FOUND or FAILING ({e})")
+
 def check_pot_provider_connectivity():
     logger.info("\n=== Checking PO Token Provider Connectivity ===")
     provider_url = "http://localhost:4416/" # Localhost for diagnostic, docker uses pot_provider:4416
