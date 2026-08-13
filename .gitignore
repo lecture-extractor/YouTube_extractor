@@ -32,3 +32,8 @@ lecture_extractor.code-workspace
 *.tgz
 *.rar
 *.7z
+
+# Authentication Cookies
+youtube_cookies.txt
+*.cookies.txt
+cookies.txt

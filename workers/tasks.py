@@ -35,7 +35,7 @@ from services.change_classifier import ChangeClassifier
 from services.ocr_service import OCRService
 from services.ppt_generator import PPTGenerator
 from services.pdf_generator import PDFGenerator
-from services.youtube_stream import YouTubeStreamResolver
+from services.youtube_stream import YouTubeStreamResolver, YouTubeExtractionError
 from services.parallel_preprocessor import ParallelFramePreprocessor
 
 logger = logging.getLogger("workers.tasks")
@@ -111,8 +111,22 @@ def run_extraction_task(self, job_id: str, video_path_or_url: str, params: dict)
                 metadata, frame_generator, cleanup_fn = YouTubeStreamResolver.process_youtube_video(
                     video_path_or_url, interval=params.get("interval")
                 )
+            except YouTubeExtractionError as exc:
+                # Permanent errors that should NOT be retried
+                permanent_codes = {
+                    "VIDEO_PRIVATE", "AUTH_REQUIRED", "AUTH_EXPIRED", 
+                    "VIDEO_UNAVAILABLE", "BOT_VERIFICATION", 
+                    "GEO_RESTRICTED", "MEMBERS_ONLY"
+                }
+                if exc.code in permanent_codes:
+                    logger.error(f"Job {job_id}: Permanent YouTube error {exc.code}, aborting extraction.")
+                    # Let it fall through to the outer except Exception block which handles failure without retrying
+                    raise exc
+                else:
+                    logger.warning(f"Job {job_id}: Transient YouTube error {exc.code}, retrying: {exc.message}")
+                    raise self.retry(exc=exc)
             except Exception as exc:
-                logger.warning(f"YouTube resolution failed, retrying: {exc}")
+                logger.warning(f"Job {job_id}: YouTube resolution failed with unexpected error, retrying: {exc}")
                 raise self.retry(exc=exc)
         else:
             abs_video = os.path.abspath(video_path_or_url)

@@ -383,7 +383,7 @@ if st.session_state.processing:
         pdf_gen.convert(PPTX_PATH, PDF_PATH)
         
         # Complete
-        status_slot.markdown("<div class='step-completed'>🎉 Lecture processing completed successfully!</div>", unsafe_allow_html=True)
+        status_slot.markdown("<div class='step-completed'>Lecture processing completed successfully!</div>", unsafe_allow_html=True)
         time.sleep(1)
         
         st.session_state.processed = check_existing_outputs()
@@ -441,7 +441,7 @@ if st.session_state.processed and not st.session_state.processing:
             st.metric("Lecture Duration", video_duration_str)
             
         # Downloads Section
-        st.subheader("📥 Downloads")
+        st.subheader("Downloads")
         col_ppt, col_pdf = st.columns(2)
         with col_ppt:
             if os.path.exists(PPTX_PATH):
@@ -468,7 +468,7 @@ if st.session_state.processed and not st.session_state.processing:
                     
         # Compact Slide Thumbnail Gallery
         st.markdown("---")
-        with st.expander("🖼️ View Extracted Slide Screenshots Gallery", expanded=False):
+        with st.expander("View Extracted Slide Screenshots Gallery", expanded=False):
             cols = st.columns(3)
             for idx, s in enumerate(slides):
                 with cols[idx % 3]:
