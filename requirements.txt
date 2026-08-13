@@ -6,7 +6,7 @@ easyocr>=1.7.1
 python-pptx>=0.6.21
 pypdf>=3.0.0
 streamlit>=1.22.0
-yt-dlp==2024.08.06
+yt-dlp==2025.10.14
 fastapi>=0.95.0
 uvicorn>=0.20.0
 celery>=5.3.0
