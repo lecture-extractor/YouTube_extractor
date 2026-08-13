@@ -1,6 +1,7 @@
 # AI-Powered Lecture Content Extractor (Phase 1)
 
 A production-grade Python CLI application that processes a local MP4 educational lecture video and extracts all educationally significant visual content (slide changes, new bullet points, whiteboard writing, diagrams, equations, code updates) while minimizing duplicate frames and ignoring background noise.
+Now its using URL of YouTube to extract the data from it by Frame-to-frame
 
 This is Phase 1 of the larger **AI-Powered YouTube Lecture to PPT/PDF Converter** project.
 
