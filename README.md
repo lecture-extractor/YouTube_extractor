@@ -167,7 +167,7 @@ The application can be securely deployed using Docker Compose and Nginx. This ar
 3. The script will automatically spin up all containers in the background (`restart: unless-stopped` is enabled).
 4. Access the web interface via `http://<YOUR_EC2_PUBLIC_IP>/`.
 
-### Authenticated YouTube Extraction (Age-Restricted Videos)
+### Authenticated YouTube Extraction (Age-Restricted & Bot-Checked Videos)
 To process age-restricted or login-required YouTube videos, you must supply a valid authentication cookie file. **Do not use bypass tools; use legitimate authentication.**
 
 1. Obtain your own authenticated YouTube cookie file from a browser/account you legitimately control (e.g., using a Netscape-format cookie export extension).
@@ -181,3 +181,26 @@ To process age-restricted or login-required YouTube videos, you must supply a va
    - The file must **NEVER** be committed to GitHub (it is excluded in `.gitignore`).
    - The file must **NEVER** be uploaded to or exposed through the frontend.
    - The file must **NEVER** appear in application logs.
+
+### YouTube PO Token Provider (Bot Verification)
+Recent versions of YouTube extraction frequently request "Proof of Origin" (PO) tokens to verify that the request is not coming from a bot.
+This architecture includes an internal PO Token Provider (`pot_provider`) service running inside Docker Compose.
+- **Service Image:** `brainicism/bgutil-ytdlp-pot-provider:latest`
+- **Networking:** It runs on internal port `4416` and is strictly isolated inside the Docker network. It is NOT exposed publicly.
+- **yt-dlp Integration:** The Celery worker has the `bgutil-ytdlp-pot-provider` plugin installed and is configured to dynamically fetch PO tokens from the internal provider on every extraction attempt.
+
+### Diagnostics & Troubleshooting
+If YouTube extraction begins failing, run the diagnostic tool inside your Python environment or the worker container:
+```bash
+python test_ytdlp_diag.py
+```
+This tool validates:
+- `yt-dlp` version and plugin discovery.
+- Internal HTTP connectivity to the `pot_provider` service.
+- The presence of the `youtube_cookies.txt` file.
+- Basic YouTube metadata extraction.
+
+**Troubleshooting Extraction Errors:**
+- `BOT_VERIFICATION`: The PO Token was rejected by YouTube, or the internal provider is offline. Check `docker logs lecture_extractor_pot_provider`.
+- `AUTH_EXPIRED`: The provided cookies are invalid, expired, or belong to an account lacking access to the specific video. Generate a new `youtube_cookies.txt`.
+- `AUTH_REQUIRED`: The requested video requires cookies, but none were provided.

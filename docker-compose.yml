@@ -39,6 +39,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      pot_provider:
+        condition: service_healthy
     # Loads extra local R2 variables if present
     env_file:
       - .env
@@ -58,6 +60,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      pot_provider:
+        condition: service_healthy
     env_file:
       - .env
     environment:
@@ -65,6 +69,17 @@ services:
     volumes:
       - ./youtube_cookies.txt:/app/youtube_cookies.txt:ro
     command: celery -A services.queue_manager:celery_app worker --loglevel=info --pool=solo --concurrency=1
+
+  # PO Token Provider (Internal HTTP Service)
+  pot_provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    container_name: lecture_extractor_pot_provider
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:4416/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
   # Prometheus Scraper Service
   prometheus:

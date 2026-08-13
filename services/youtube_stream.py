@@ -62,7 +62,10 @@ class YouTubeStreamResolver:
             'quiet': True,
             'no_warnings': True,
             'skip_download': True,
-            'extractor_args': {'youtube': {'player_client': ['android']}}
+            'extractor_args': {
+                'youtube': {'player_client': ['default']},
+                'youtubepot-bgutilhttp': {'base_url': ['http://pot_provider:4416']}
+            }
         }
         
         cookie_file = os.environ.get("YOUTUBE_COOKIES_FILE")
@@ -126,6 +129,8 @@ class YouTubeStreamResolver:
             err_lower = err_msg.lower()
             if "private video" in err_lower:
                 raise YouTubeExtractionError("VIDEO_PRIVATE", "This YouTube video is private.") from e
+            elif "bot verification" in err_lower or "captcha" in err_lower or "not a bot" in err_lower:
+                raise YouTubeExtractionError("BOT_VERIFICATION", "YouTube blocked access requiring bot verification.") from e
             elif "confirm your age" in err_lower or "age-gated" in err_lower or "sign in" in err_lower or "login required" in err_lower:
                 if cookie_file and os.path.exists(cookie_file):
                     raise YouTubeExtractionError("AUTH_EXPIRED", "The configured YouTube authentication is no longer valid or lacks access.") from e
@@ -133,8 +138,6 @@ class YouTubeStreamResolver:
                     raise YouTubeExtractionError("AUTH_REQUIRED", "This YouTube video requires authenticated access. Configure valid YouTube authentication.") from e
             elif "unavailable" in err_lower or "not available" in err_lower or "removed" in err_lower or "does not exist" in err_lower:
                 raise YouTubeExtractionError("VIDEO_UNAVAILABLE", "This YouTube video is unavailable or has been removed.") from e
-            elif "bot verification" in err_lower or "captcha" in err_lower:
-                raise YouTubeExtractionError("BOT_VERIFICATION", "YouTube blocked access requiring bot verification.") from e
             elif "geo-restricted" in err_lower or "not available in your country" in err_lower:
                 raise YouTubeExtractionError("GEO_RESTRICTED", "This video is geo-restricted.") from e
             elif "members-only" in err_lower:
