@@ -35,7 +35,7 @@ PDF_PATH = os.path.join(OUTPUT_DIR, "lecture_presentation.pdf")
 # Page Configuration
 st.set_page_config(
     page_title="Lecture Extractor",
-    page_icon="🎓",
+    page_icon="book",
     layout="centered",
     initial_sidebar_state="collapsed"
 )
@@ -102,22 +102,22 @@ if "processing" not in st.session_state:
 # Render dynamic checklist
 def render_status(current_step, slide_count=0, speed=0.0, eta="--:--:--"):
     steps = [
-        ("Slide Detection & Content Filtering (Visual Only)", "🎥"),
-        ("Post-Hoc Parallel OCR & PPT Generation", "📊"),
-        ("Creating PDF Document (LibreOffice)", "📄"),
+        ("Slide Detection & Content Filtering (Visual Only)", ""),
+        ("Post-Hoc Parallel OCR & PPT Generation", ""),
+        ("Creating PDF Document (LibreOffice)", ""),
     ]
     
     html = "<div class='step-card'>"
-    html += "<h3 style='margin-top:0;'>⏳ Processing Status</h3>"
+    html += "<h3 style='margin-top:0;'>Processing Status</h3>"
     
     for idx, (name, icon) in enumerate(steps):
         step_num = idx + 1
         if step_num < current_step:
-            html += f"<div class='step-item step-completed'><span class='step-icon'>✔</span> {name} (Completed)</div>"
+            html += f"<div class='step-item step-completed'><span class='step-icon'>[DONE]</span> {name} (Completed)</div>"
         elif step_num == current_step:
-            html += f"<div class='step-item step-active'><span class='step-icon'>⏳</span> Step {step_num}/3: {name} (In Progress...)</div>"
+            html += f"<div class='step-item step-active'><span class='step-icon'>[WAIT]</span> Step {step_num}/3: {name} (In Progress...)</div>"
         else:
-            html += f"<div class='step-item step-pending'><span class='step-icon'>⚪</span> {name} (Pending...)</div>"
+            html += f"<div class='step-item step-pending'><span class='step-icon'>[ ]</span> {name} (Pending...)</div>"
             
     if current_step == 1:
         html += f"<div style='margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(128, 128, 128, 0.1); font-size: 14px; color: gray;'>"
@@ -129,14 +129,14 @@ def render_status(current_step, slide_count=0, speed=0.0, eta="--:--:--"):
 
 
 # Main Page Header
-st.title("🎓 Lecture Video Extractor")
+st.title("Lecture Video Extractor")
 st.markdown("Convert YouTube lectures into clean PPT/PDF as fast as possible.")
 
 # Ingestion URL input
 youtube_url = st.text_input("Enter YouTube Video URL:", placeholder="e.g. https://www.youtube.com/watch?v=...")
 
 # Generate trigger
-if st.button("🚀 Extract Lecture", type="primary", use_container_width=True):
+if st.button("Extract Lecture", type="primary", use_container_width=True):
     if not youtube_url:
         st.warning("Please enter a valid YouTube URL.")
     elif not YouTubeStreamResolver.is_youtube_url(youtube_url):

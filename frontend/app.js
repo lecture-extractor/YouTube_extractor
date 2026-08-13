@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8000";
+const API_BASE = "/api";
 
 let pollingInterval = null;
 let activeJobId = null;
@@ -29,7 +29,7 @@ async function fetchJobHistory() {
         tbody.innerHTML = `
             <tr>
                 <td colspan="5" class="text-center" style="color: var(--accent-red); padding: 20px 0;">
-                    ❌ Failed to connect to FastAPI backend. Make sure the server is running on port 8000.
+                    Failed to connect to FastAPI backend. Make sure the server is running on port 8000.
                 </td>
             </tr>
         `;
@@ -58,10 +58,10 @@ function renderHistoryTable(jobs) {
         if (job.status === "completed") {
             actionsHtml = `
                 <div class="action-links">
-                    <a href="${API_BASE}/jobs/${job.job_id}/downloads?format=pptx" target="_blank" title="Download PowerPoint">📊 PPTX</a>
-                    <a href="${API_BASE}/jobs/${job.job_id}/downloads?format=pdf" target="_blank" title="Download PDF">📄 PDF</a>
+                    <a href="${API_BASE}/jobs/${job.job_id}/downloads?format=pptx" target="_blank" title="Download PowerPoint">PPTX</a>
+                    <a href="${API_BASE}/jobs/${job.job_id}/downloads?format=pdf" target="_blank" title="Download PDF">PDF</a>
                     <span style="color: var(--panel-border)">|</span>
-                    <button class="btn-delete" onclick="handleDeleteJob('${job.job_id}')">🗑️ Delete</button>
+                    <button class="btn-delete" onclick="handleDeleteJob('${job.job_id}')">Delete</button>
                 </div>
             `;
         } else if (job.status === "running" || job.status === "pending") {
@@ -69,13 +69,13 @@ function renderHistoryTable(jobs) {
                 <div class="action-links">
                     <span style="color: var(--text-secondary); font-style: italic;">Processing...</span>
                     <span style="color: var(--panel-border)">|</span>
-                    <button class="btn-delete" onclick="handleDeleteJob('${job.job_id}')" style="color: var(--accent-red);">⏹️ Cancel</button>
+                    <button class="btn-delete" onclick="handleDeleteJob('${job.job_id}')" style="color: var(--accent-red);">Cancel</button>
                 </div>
             `;
         } else {
             actionsHtml = `
                 <div class="action-links">
-                    <button class="btn-delete" onclick="handleDeleteJob('${job.job_id}')">🗑️ Delete</button>
+                    <button class="btn-delete" onclick="handleDeleteJob('${job.job_id}')">Delete</button>
                 </div>
             `;
         }
@@ -144,7 +144,7 @@ async function handleFormSubmit(event) {
         console.error("Job submission failed:", error);
         alert(`Failed to start job: ${error.message}`);
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `🚀 Start Extraction`;
+        btnSubmit.innerHTML = `Start Extraction`;
     }
 }
 
@@ -204,20 +204,20 @@ async function pollJobStatus(jobId) {
             activeJobId = null;
 
             if (mainStatus === "completed") {
-                document.getElementById("active-stage").innerHTML = `🎉 Completed Successfully!`;
+                document.getElementById("active-stage").innerHTML = `Completed Successfully!`;
                 document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
             } else if (mainStatus === "failed") {
-                document.getElementById("active-stage").innerHTML = `❌ Job Failed`;
+                document.getElementById("active-stage").innerHTML = `Job Failed`;
                 document.getElementById("active-message").innerHTML = jobDetail.error_message || "An unexpected error occurred during extraction.";
             } else {
-                document.getElementById("active-stage").innerHTML = `⏹️ Job Cancelled`;
+                document.getElementById("active-stage").innerHTML = `Job Cancelled`;
                 document.getElementById("active-message").innerHTML = "Task cancelled by user request.";
             }
 
             // Re-enable form
             const btnSubmit = document.getElementById("btn-submit");
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `🚀 Start Extraction`;
+            btnSubmit.innerHTML = `Start Extraction`;
             document.getElementById("ingestion-form").reset();
 
             // Refresh history list
@@ -268,7 +268,7 @@ async function handleDeleteJob(jobId) {
             
             const btnSubmit = document.getElementById("btn-submit");
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `🚀 Start Extraction`;
+            btnSubmit.innerHTML = `Start Extraction`;
         }
 
         fetchJobHistory();
