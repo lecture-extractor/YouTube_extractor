@@ -166,3 +166,18 @@ The application can be securely deployed using Docker Compose and Nginx. This ar
    ```
 3. The script will automatically spin up all containers in the background (`restart: unless-stopped` is enabled).
 4. Access the web interface via `http://<YOUR_EC2_PUBLIC_IP>/`.
+
+### Authenticated YouTube Extraction (Age-Restricted Videos)
+To process age-restricted or login-required YouTube videos, you must supply a valid authentication cookie file. **Do not use bypass tools; use legitimate authentication.**
+
+1. Obtain your own authenticated YouTube cookie file from a browser/account you legitimately control (e.g., using a Netscape-format cookie export extension).
+2. Place the cookie file on the EC2 host exactly at: `~/YouTube_extractor/youtube_cookies.txt`
+3. Secure the file permissions:
+   ```bash
+   chmod 600 youtube_cookies.txt
+   ```
+4. The file is automatically mounted as read-only (`ro`) into the worker container by Docker Compose.
+5. **Security Warnings**:
+   - The file must **NEVER** be committed to GitHub (it is excluded in `.gitignore`).
+   - The file must **NEVER** be uploaded to or exposed through the frontend.
+   - The file must **NEVER** appear in application logs.
