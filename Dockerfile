@@ -1,6 +1,6 @@
 # Dockerfile - Application Containerization
 
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 # Prevent Python from writing .pyc files and buffer outputs
 ENV PYTHONDONTWRITEBYTECODE=1

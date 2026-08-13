@@ -2,6 +2,8 @@ import os
 import re
 import logging
 import subprocess
+import tempfile
+import shutil
 from typing import Tuple, Generator, Callable, Optional
 import yt_dlp
 import numpy as np
@@ -64,9 +66,18 @@ class YouTubeStreamResolver:
         }
         
         cookie_file = os.environ.get("YOUTUBE_COOKIES_FILE")
+        
+        # We must use a unique temporary directory because the mounted cookie file is read-only,
+        # and yt-dlp requires write access to the cookie file to update it.
+        # We use a temporary directory so we can safely clean it up after extraction.
+        temp_dir = None
+        
         if cookie_file and os.path.exists(cookie_file):
             logger.info("Using YOUTUBE_COOKIES_FILE for authentication")
-            ydl_opts["cookiefile"] = cookie_file
+            temp_dir = tempfile.mkdtemp(prefix="ytextract_")
+            temp_cookie_path = os.path.join(temp_dir, "youtube_cookies.txt")
+            shutil.copy2(cookie_file, temp_cookie_path)
+            ydl_opts["cookiefile"] = temp_cookie_path
         
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -137,6 +148,13 @@ class YouTubeStreamResolver:
         except Exception as e:
             logger.error(f"Unexpected error extracting YouTube metadata: {str(e)}", exc_info=True)
             raise YouTubeExtractionError("EXTRACTION_FAILED", f"Unexpected extraction error: {str(e)}") from e
+        finally:
+            # Clean up the temporary cookie file directory to ensure secure isolation
+            if temp_dir and os.path.exists(temp_dir):
+                try:
+                    shutil.rmtree(temp_dir)
+                except Exception as e:
+                    logger.warning(f"Failed to cleanup temporary cookie directory {temp_dir}: {e}")
 
     @staticmethod
     def ffmpeg_stream_processor(stream_url: str, width: int, height: int, fps: float, extraction_interval: float) -> Generator[Tuple[int, float, np.ndarray], None, None]:
