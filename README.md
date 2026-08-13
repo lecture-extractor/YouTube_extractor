@@ -143,3 +143,25 @@ The modular design allows seamless integration with downstream components:
 2. **AI Refinement (Gemini / OpenAI API)**: Pass the sequential slides and CV classification results to an LLM / VLM to refine classifications, generate lecture outlines, and draft slide transcripts.
 3. **Document Generation**: Integrate `python-pptx` and `reportlab` to compile the saved chronological slides directly into PowerPoint slides or PDF documents.
 4. **Cloud / Queue Architecture**: Wrap the main processing loop in a celery background task for asynchronous web application deployments.
+
+---
+
+## Production Deployment (EC2 & Docker)
+
+The application can be securely deployed using Docker Compose and Nginx. This architecture ensures services automatically recover after system reboots, and prevents direct external access to databases.
+
+### Architecture
+- **Nginx (Port 80):** Serves the static HTML/JS frontend and reverse-proxies `/api` requests.
+- **FastAPI Backend (Internal Port 8000):** Handles API requests and orchestrates jobs.
+- **Celery Worker:** Background process executing video parsing and OCR tasks.
+- **PostgreSQL (Internal Port 5432):** Relational database.
+- **Redis (Internal Port 6379):** Message broker and cache.
+
+### Deployment Steps
+1. Configure your environment variables in `.env` (e.g., `OCR_ENGINE`, Cloudflare credentials).
+2. Run the deployment script:
+   ```bash
+   ./deploy.sh
+   ```
+3. The script will automatically spin up all containers in the background (`restart: unless-stopped` is enabled).
+4. Access the web interface via `http://<YOUR_EC2_PUBLIC_IP>/`.

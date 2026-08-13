@@ -13,9 +13,10 @@ ocr_logger.setLevel(logging.INFO)
 
 # Avoid adding multiple handlers if the service is loaded multiple times
 if not ocr_logger.handlers:
-    fh = logging.FileHandler(os.path.join("logs", "ocr.log"), mode="w")
-    fh.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
-    ocr_logger.addHandler(fh)
+    # fh = logging.FileHandler(os.path.join("logs", "ocr.log"), mode="w")
+    # fh.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
+    # ocr_logger.addHandler(fh)
+    pass
 
 
 class OCRService:

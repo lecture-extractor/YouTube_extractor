@@ -5,24 +5,19 @@ set -e
 
 # Check database connectivity if DATABASE_URL is present
 if [ -n "$DATABASE_URL" ]; then
-  # Parse host and port from URL (e.g. postgresql://user:pass@host:port/db)
-  DB_HOST=$(echo "$DATABASE_URL" | sed -e 's|.*//||' -e 's|/.*||' -e 's|.*@||' | cut -d: -f1)
-  DB_PORT=$(echo "$DATABASE_URL" | sed -e 's|.*//||' -e 's|/.*||' | cut -d: -f2 -s)
-  
-  if [ -z "$DB_PORT" ]; then
-    DB_PORT=5432
-  fi
-
-  echo "Waiting for database at $DB_HOST:$DB_PORT..."
   python3 -c "
 import socket
 import time
 import sys
+from urllib.parse import urlparse
 
-host = '$DB_HOST'
-port = int('$DB_PORT')
+url = '$DATABASE_URL'
+parsed = urlparse(url)
+host = parsed.hostname or 'postgres'
+port = parsed.port or 5432
 start_time = time.time()
 
+print(f'Waiting for database at {host}:{port}...')
 while True:
     try:
         with socket.create_connection((host, port), timeout=2):
