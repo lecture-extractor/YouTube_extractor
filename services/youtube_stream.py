@@ -18,6 +18,14 @@ if not logger.handlers:
     logger.addHandler(file_handler)
 
 
+class YouTubeExtractionError(Exception):
+    """Custom exception for YouTube extraction failures with application-level error codes."""
+    def __init__(self, code: str, message: str):
+        self.code = code
+        self.message = message
+        super().__init__(f"[{code}] {message}")
+
+
 class YouTubeStreamResolver:
     """Helper service to extract direct stream URLs and stream video frames directly via FFmpeg pipes."""
 
@@ -55,6 +63,11 @@ class YouTubeStreamResolver:
             'extractor_args': {'youtube': {'player_client': ['android']}}
         }
         
+        cookie_file = os.environ.get("YOUTUBE_COOKIES_FILE")
+        if cookie_file and os.path.exists(cookie_file):
+            logger.info("Using YOUTUBE_COOKIES_FILE for authentication")
+            ydl_opts["cookiefile"] = cookie_file
+        
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(youtube_url, download=False)
@@ -76,7 +89,7 @@ class YouTubeStreamResolver:
                     fps = 30.0
                     
                 if not stream_url:
-                    raise ValueError("Could not extract direct stream URL.")
+                    raise YouTubeExtractionError("EXTRACTION_FAILED", "Could not extract direct stream URL.")
                 
                 duration_seconds = float(duration) if duration is not None else 0.0
                 
@@ -91,17 +104,39 @@ class YouTubeStreamResolver:
                     'fps': float(fps),
                     'mode': "FFmpeg Stream Processing"
                 }
-        except Exception as e:
+        except YouTubeExtractionError:
+            raise
+        except yt_dlp.utils.DownloadError as e:
             err_msg = str(e)
-            logger.error(f"Failed to extract YouTube metadata for {youtube_url}: {err_msg}", exc_info=True)
-            if "private" in err_msg.lower():
-                raise ValueError("This YouTube video is private and cannot be processed.") from e
-            elif "confirm your age" in err_msg.lower() or "age-gated" in err_msg.lower() or "sign in" in err_msg.lower():
-                raise ValueError("This YouTube video is age-restricted and requires authentication.") from e
-            elif "not available" in err_msg.lower() or "removed" in err_msg.lower() or "does not exist" in err_msg.lower():
-                raise ValueError("This YouTube video is unavailable or has been removed.") from e
+            # Do NOT log the full exception if it contains cookie paths or secrets
+            clean_msg = err_msg.split(";")[-1] if ";" in err_msg else err_msg
+            logger.error(f"DownloadError extracting YouTube metadata for {youtube_url}: {clean_msg}")
+            
+            err_lower = err_msg.lower()
+            if "private video" in err_lower:
+                raise YouTubeExtractionError("VIDEO_PRIVATE", "This YouTube video is private.") from e
+            elif "confirm your age" in err_lower or "age-gated" in err_lower or "sign in" in err_lower or "login required" in err_lower:
+                if cookie_file and os.path.exists(cookie_file):
+                    raise YouTubeExtractionError("AUTH_EXPIRED", "The configured YouTube authentication is no longer valid or lacks access.") from e
+                else:
+                    raise YouTubeExtractionError("AUTH_REQUIRED", "This YouTube video requires authenticated access. Configure valid YouTube authentication.") from e
+            elif "unavailable" in err_lower or "not available" in err_lower or "removed" in err_lower or "does not exist" in err_lower:
+                raise YouTubeExtractionError("VIDEO_UNAVAILABLE", "This YouTube video is unavailable or has been removed.") from e
+            elif "bot verification" in err_lower or "captcha" in err_lower:
+                raise YouTubeExtractionError("BOT_VERIFICATION", "YouTube blocked access requiring bot verification.") from e
+            elif "geo-restricted" in err_lower or "not available in your country" in err_lower:
+                raise YouTubeExtractionError("GEO_RESTRICTED", "This video is geo-restricted.") from e
+            elif "members-only" in err_lower:
+                raise YouTubeExtractionError("MEMBERS_ONLY", "This is a members-only video.") from e
+            elif "429" in err_lower or "rate limit" in err_lower:
+                raise YouTubeExtractionError("RATE_LIMITED", "YouTube rate limit exceeded.") from e
+            elif "403" in err_lower or "forbidden" in err_lower:
+                raise YouTubeExtractionError("HTTP_403", "YouTube returned HTTP 403 Forbidden.") from e
             else:
-                raise ValueError(f"Failed to extract YouTube video metadata: {err_msg}") from e
+                raise YouTubeExtractionError("EXTRACTION_FAILED", f"Extraction failed: {clean_msg}") from e
+        except Exception as e:
+            logger.error(f"Unexpected error extracting YouTube metadata: {str(e)}", exc_info=True)
+            raise YouTubeExtractionError("EXTRACTION_FAILED", f"Unexpected extraction error: {str(e)}") from e
 
     @staticmethod
     def ffmpeg_stream_processor(stream_url: str, width: int, height: int, fps: float, extraction_interval: float) -> Generator[Tuple[int, float, np.ndarray], None, None]:

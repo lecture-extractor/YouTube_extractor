@@ -42,6 +42,10 @@ services:
     # Loads extra local R2 variables if present
     env_file:
       - .env
+    environment:
+      - YOUTUBE_COOKIES_FILE=/app/youtube_cookies.txt
+    volumes:
+      - ./youtube_cookies.txt:/app/youtube_cookies.txt:ro
     command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
 
   # Celery Background Worker Service
@@ -56,6 +60,10 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    environment:
+      - YOUTUBE_COOKIES_FILE=/app/youtube_cookies.txt
+    volumes:
+      - ./youtube_cookies.txt:/app/youtube_cookies.txt:ro
     command: celery -A services.queue_manager:celery_app worker --loglevel=info --pool=solo --concurrency=1
 
   # Prometheus Scraper Service

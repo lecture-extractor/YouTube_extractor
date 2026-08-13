@@ -208,7 +208,30 @@ async function pollJobStatus(jobId) {
                 document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
             } else if (mainStatus === "failed") {
                 document.getElementById("active-stage").innerHTML = `Job Failed`;
-                document.getElementById("active-message").innerHTML = jobDetail.error_message || "An unexpected error occurred during extraction.";
+                let displayMsg = jobDetail.error_message || "An unexpected error occurred during extraction.";
+                
+                // Map application-level error codes
+                if (displayMsg.includes("[AUTH_REQUIRED]")) {
+                    displayMsg = "<strong>Authentication Required:</strong> This YouTube video requires authenticated access. Configure valid YouTube authentication for the extractor and retry.";
+                } else if (displayMsg.includes("[AUTH_EXPIRED]")) {
+                    displayMsg = "<strong>Authentication Expired:</strong> The configured YouTube authentication is no longer valid. Refresh the authentication and retry.";
+                } else if (displayMsg.includes("[AGE_RESTRICTED]")) {
+                    displayMsg = "<strong>Age Restricted:</strong> This video is age-restricted. Please supply a valid authentication cookie.";
+                } else if (displayMsg.includes("[VIDEO_UNAVAILABLE]")) {
+                    displayMsg = "<strong>Unavailable:</strong> This YouTube video is unavailable or has been removed.";
+                } else if (displayMsg.includes("[VIDEO_PRIVATE]")) {
+                    displayMsg = "<strong>Private Video:</strong> This YouTube video is private and cannot be processed.";
+                } else if (displayMsg.includes("[GEO_RESTRICTED]")) {
+                    displayMsg = "<strong>Geo-Restricted:</strong> This video is not available in the server's region.";
+                } else if (displayMsg.includes("[MEMBERS_ONLY]")) {
+                    displayMsg = "<strong>Members Only:</strong> This is a members-only video. Appropriate authentication is required.";
+                } else if (displayMsg.includes("[RATE_LIMITED]")) {
+                    displayMsg = "<strong>Rate Limited:</strong> YouTube rate limit exceeded. Please try again later.";
+                } else if (displayMsg.includes("[BOT_VERIFICATION]")) {
+                    displayMsg = "<strong>Bot Verification:</strong> YouTube blocked access requiring CAPTCHA/bot verification.";
+                }
+                
+                document.getElementById("active-message").innerHTML = displayMsg;
             } else {
                 document.getElementById("active-stage").innerHTML = `Job Cancelled`;
                 document.getElementById("active-message").innerHTML = "Task cancelled by user request.";
