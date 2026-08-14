@@ -75,11 +75,17 @@ services:
     image: brainicism/bgutil-ytdlp-pot-provider:latest
     container_name: lecture_extractor_pot_provider
     restart: unless-stopped
+    expose:
+      - "4416"
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:4416/ping',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
-      interval: 10s
+      test: >-
+        node -e "require('http').get('http://localhost:4416/ping',
+        r => process.exit(r.statusCode === 200 ? 0 : 1))
+        .on('error', () => process.exit(1))"
+      interval: 15s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 10s
 
   # Prometheus Scraper Service
   prometheus:
