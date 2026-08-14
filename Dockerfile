@@ -17,10 +17,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Deno >= 2.0 (yt-dlp JS runtime)
-RUN curl -fsSL https://deno.land/install.sh | sh && \
-    mv /root/.deno/bin/deno /usr/local/bin/deno && \
-    rm -rf /root/.deno
+# --- JS runtime for yt-dlp's JavaScript Challenge Solver (JSC/EJS) ---
+# yt-dlp recommends Deno >= 2.0 as the JS runtime for solving YouTube
+# player challenges.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl unzip ca-certificates \
+    && curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh -s -- \
+    && ln -sf /usr/local/bin/deno /usr/bin/deno \
+    && deno --version \
+    && apt-get purge -y curl unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# EJS challenge-solver package
+RUN pip install --no-cache-dir "yt-dlp-ejs>=0.8.0"
 
 WORKDIR /app
 
@@ -28,6 +37,9 @@ WORKDIR /app
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
+
+# Copy global yt-dlp configuration
+COPY yt-dlp.conf /etc/yt-dlp.conf
 
 # Copy project files
 COPY . /app/
