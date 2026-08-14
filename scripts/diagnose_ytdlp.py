@@ -40,37 +40,11 @@ def ejs_solver():
 
 
 def bgutil_plugin():
-    out = subprocess.run(
-        ["yt-dlp", "--list-extractor-args", "youtube"],
-        capture_output=True,
-        text=True,
-    )
-
-    out2 = subprocess.run(
-        [
-            "yt-dlp",
-            "--verbose",
-            "--simulate",
-            "--skip-download",
-            "--print",
-            "id",
-            "about:blank",
-        ],
-        capture_output=True,
-        text=True,
-    )
-
-    combined = (
-        out.stdout
-        + out.stderr
-        + out2.stdout
-        + out2.stderr
-    )
-
-    if "bgutil" not in combined.lower():
-        raise RuntimeError(
-            "bgutil PO-token plugin not detected in yt-dlp plugin discovery"
-        )
+    import importlib.metadata
+    try:
+        importlib.metadata.version('bgutil-ytdlp-pot-provider')
+    except importlib.metadata.PackageNotFoundError:
+        raise RuntimeError("bgutil-ytdlp-pot-provider package not found in pip metadata")
 
 
 def pot_provider_reachable():
@@ -84,6 +58,25 @@ def pot_provider_reachable():
             )
 
 
+def simulate_extraction():
+    out = subprocess.run(
+        [
+            "yt-dlp",
+            "--simulate",
+            "--skip-download",
+            "--print",
+            "id",
+            "--extractor-args",
+            "youtubepot-bgutilhttp:base_url=http://pot_provider:4416",
+            "https://www.youtube.com/watch?v=eRsGyueVLvQ",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if out.returncode != 0:
+        raise RuntimeError(f"yt-dlp simulation failed: {out.stderr}")
+
+
 if __name__ == "__main__":
     results = [
         check(
@@ -95,12 +88,16 @@ if __name__ == "__main__":
             ejs_solver,
         ),
         check(
-            "bgutil PO-token plugin available",
+            "bgutil PO-token plugin installed",
             bgutil_plugin,
         ),
         check(
             "worker can reach pot_provider:4416",
             pot_provider_reachable,
+        ),
+        check(
+            "yt-dlp extraction simulation succeeds",
+            simulate_extraction,
         ),
     ]
 
