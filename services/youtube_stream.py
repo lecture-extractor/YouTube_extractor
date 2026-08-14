@@ -61,6 +61,7 @@ class YouTubeStreamResolver:
             'format': 'best[height<=480][ext=mp4]/bestvideo[height<=480]+bestaudio/best[ext=mp4]/best',
             'quiet': True,
             'no_warnings': True,
+            'noplaylist': True,
             'skip_download': True,
             'extractor_args': {
                 'youtube': {'player_client': ['default']},
