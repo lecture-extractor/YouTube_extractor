@@ -59,22 +59,39 @@ def pot_provider_reachable():
 
 
 def simulate_extraction():
-    out = subprocess.run(
-        [
-            "yt-dlp",
-            "--simulate",
-            "--skip-download",
-            "--print",
-            "id",
-            "--extractor-args",
-            "youtubepot-bgutilhttp:base_url=http://pot_provider:4416",
-            "https://www.youtube.com/watch?v=eRsGyueVLvQ",
-        ],
-        capture_output=True,
-        text=True,
-    )
-    if out.returncode != 0:
-        raise RuntimeError(f"yt-dlp simulation failed: {out.stderr}")
+    import tempfile
+    import os
+    cookie_path = os.environ.get("YOUTUBE_COOKIES_FILE", "/app/youtube_cookies.txt")
+    if not os.path.exists(cookie_path):
+        raise RuntimeError(f"Cookie file not found at {cookie_path}. Authentication requires cookies.")
+
+    with tempfile.NamedTemporaryFile(mode='w+', delete=False) as tmp_cookie:
+        with open(cookie_path, 'r') as src_cookie:
+            tmp_cookie.write(src_cookie.read())
+        tmp_cookie_path = tmp_cookie.name
+
+    try:
+        out = subprocess.run(
+            [
+                "yt-dlp",
+                "--simulate",
+                "--skip-download",
+                "--print",
+                "%(id)s | %(title)s",
+                "--cookies",
+                tmp_cookie_path,
+                "--extractor-args",
+                "youtubepot-bgutilhttp:base_url=http://pot_provider:4416",
+                "https://www.youtube.com/watch?v=eRsGyueVLvQ",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if out.returncode != 0:
+            raise RuntimeError(f"yt-dlp simulation failed: {out.stderr}")
+    finally:
+        if os.path.exists(tmp_cookie_path):
+            os.remove(tmp_cookie_path)
 
 
 if __name__ == "__main__":
