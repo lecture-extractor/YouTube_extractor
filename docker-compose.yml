@@ -48,6 +48,9 @@ services:
       - YOUTUBE_COOKIES_FILE=/app/youtube_cookies.txt
     volumes:
       - ./youtube_cookies.txt:/app/youtube_cookies.txt:ro
+      - ./outputs:/app/outputs
+    ports:
+      - "127.0.0.1:8000:8000"
     command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
 
   # Celery Background Worker Service
@@ -68,6 +71,7 @@ services:
       - YOUTUBE_COOKIES_FILE=/app/youtube_cookies.txt
     volumes:
       - ./youtube_cookies.txt:/app/youtube_cookies.txt:ro
+      - ./outputs:/app/outputs
     command: celery -A services.queue_manager:celery_app worker --loglevel=info --pool=solo --concurrency=1
 
   # PO Token Provider (Internal HTTP Service)
