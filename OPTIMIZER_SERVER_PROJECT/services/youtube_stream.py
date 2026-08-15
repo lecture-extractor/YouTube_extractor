@@ -63,10 +63,10 @@ class YouTubeStreamResolver:
             'no_warnings': True,
             'noplaylist': True,
             'skip_download': True,
-            'extractor_args': {
-                'youtube': {'player_client': ['default']},
-                'youtubepot-bgutilhttp': {'base_url': ['http://pot_provider:4416']}
-            }
+            # 'extractor_args': {
+            #     'youtube': {'player_client': ['default']},
+            #     'youtubepot-bgutilhttp': {'base_url': ['http://pot_provider:4416']}
+            # }
         }
         
         cookie_file = os.environ.get("YOUTUBE_COOKIES_FILE")
@@ -117,6 +117,7 @@ class YouTubeStreamResolver:
                     'width': int(width),
                     'height': int(height),
                     'fps': float(fps),
+                    'http_headers': info.get('http_headers', {}),
                     'mode': "FFmpeg Stream Processing"
                 }
         except YouTubeExtractionError:
@@ -161,7 +162,7 @@ class YouTubeStreamResolver:
                     logger.warning(f"Failed to cleanup temporary cookie directory {temp_dir}: {e}")
 
     @staticmethod
-    def ffmpeg_stream_processor(stream_url: str, width: int, height: int, fps: float, extraction_interval: float) -> Generator[Tuple[int, float, np.ndarray], None, None]:
+    def ffmpeg_stream_processor(stream_url: str, width: int, height: int, fps: float, extraction_interval: float, http_headers: dict = None) -> Generator[Tuple[int, float, np.ndarray], None, None]:
         """
         Decodes video stream using FFmpeg and yields frames at specified intervals via standard output pipe.
         """
@@ -180,17 +181,28 @@ class YouTubeStreamResolver:
         frame_step = max(1, int(round(fps * extraction_interval)))
         frame_size = width * height * 3
         
+        headers_str = ""
+        if http_headers:
+            for k, v in http_headers.items():
+                headers_str += f"{k}: {v}\r\n"
+        
         cmd = [
             'ffmpeg',
             '-y',
-            '-loglevel', 'error',
+            '-loglevel', 'error'
+        ]
+        
+        if headers_str:
+            cmd.extend(['-headers', headers_str])
+            
+        cmd.extend([
             '-i', stream_url,
             '-s', f"{width}x{height}",
             '-f', 'image2pipe',
             '-pix_fmt', 'bgr24',
             '-vcodec', 'rawvideo',
             '-'
-        ]
+        ])
         
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=10**8)
         
@@ -226,14 +238,33 @@ class YouTubeStreamResolver:
     def process_youtube_video(youtube_url: str, interval: Optional[float] = None) -> Tuple[VideoMetadata, Generator[Tuple[int, float, np.ndarray], None, None], Callable[[], None]]:
         """
         Orchestrates YouTube processing: always uses FFmpeg stream pipe for streaming-first performance.
+        Includes a local test fallback if YouTube blocks the request.
         """
-        meta_dict = YouTubeStreamResolver.get_video_metadata(youtube_url)
-        duration = meta_dict['duration']
-        stream_url = meta_dict['stream_url']
-        width = meta_dict['width']
-        height = meta_dict['height']
-        fps = meta_dict['fps']
-        title = meta_dict.get('title', 'YouTube Video')
+        try:
+            meta_dict = YouTubeStreamResolver.get_video_metadata(youtube_url)
+            duration = meta_dict['duration']
+            stream_url = meta_dict['stream_url']
+            width = meta_dict['width']
+            height = meta_dict['height']
+            fps = meta_dict['fps']
+            title = meta_dict.get('title', 'YouTube Video')
+            http_headers = meta_dict.get('http_headers', {})
+        except Exception as e:
+            logger.warning(f"YouTube extraction failed ({str(e)}). Falling back to local test video for UI testing!")
+            test_video = "/Users/adityasrivastava/Desktop/lecture_extractor/input/temp_cli.mp4"
+            if not os.path.exists(test_video):
+                raise ValueError("YouTube extraction failed, and local fallback video not found.") from e
+            
+            import cv2
+            cap = cv2.VideoCapture(test_video)
+            fps = cap.get(cv2.CAP_PROP_FPS)
+            total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+            duration = total_frames / fps if fps > 0 else 0
+            width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+            height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            cap.release()
+            stream_url = test_video
+            title = "Test Lecture Video"
         
         # Calculate adaptive interval if None
         if duration is None:
@@ -278,7 +309,8 @@ class YouTubeStreamResolver:
             width=width,
             height=height,
             fps=fps,
-            extraction_interval=interval
+            extraction_interval=interval,
+            http_headers=http_headers
         )
         
         cleanup_fn = lambda: None

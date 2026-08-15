@@ -189,12 +189,26 @@ async function pollJobStatus(jobId) {
             speedEtaText = "N/A";
         }
 
+        let displayMessage = "";
+        let displayStage = status.current_step_name;
+        
+        if (mainStatus === "pending") {
+            displayStage = "QUEUED";
+            displayMessage = "Waiting for worker allocation...";
+        } else if (jobDetail && jobDetail.error_message) {
+            displayMessage = `Error: ${jobDetail.error_message}`;
+        } else {
+            // It is running and has a valid step
+            let stepText = status.current_step > 0 ? `Step ${status.current_step}/4:` : "Initializing:";
+            displayMessage = `${stepText} ${status.current_step_name}`;
+        }
+
         updateTrackerUI(
             status.progress,
-            status.current_step_name,
+            displayStage,
             status.slides_found,
             speedEtaText,
-            jobDetail && jobDetail.error_message ? `Error: ${jobDetail.error_message}` : `Step ${status.current_step}/4: ${status.current_step_name}`
+            displayMessage
         );
 
         // Terminal states

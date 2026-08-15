@@ -587,13 +587,28 @@ class PPTGenerator:
                     v_meta = json.load(f)
                     video_title = v_meta.get("title", video_title)
 
-            # 2. OCR Results (required, for slides and notes)
+            # 2. OCR Results (optional, for slides and notes)
             ocr_results_path = os.path.join(self.output_dir, "ocr_results.json")
-            if not os.path.exists(ocr_results_path):
-                logger.error(f"Missing required file: {ocr_results_path}")
+            slide_metadata_path = os.path.join(self.output_dir, "slide_metadata.json")
+            
+            if os.path.exists(ocr_results_path):
+                with open(ocr_results_path, "r", encoding="utf-8") as f:
+                    ocr_results = json.load(f)
+            elif os.path.exists(slide_metadata_path):
+                logger.info("OCR results missing, falling back to slide_metadata.json for PPT generation.")
+                with open(slide_metadata_path, "r", encoding="utf-8") as f:
+                    slide_meta = json.load(f)
+                    ocr_results = []
+                    for item in slide_meta:
+                        ocr_results.append({
+                            "slide_id": item.get("slide_id"),
+                            "timestamp": item.get("timestamp"),
+                            "image": os.path.basename(item.get("file", "")),
+                            "text": ""  # No OCR text available
+                        })
+            else:
+                logger.error(f"Missing both {ocr_results_path} and {slide_metadata_path}")
                 return False
-            with open(ocr_results_path, "r", encoding="utf-8") as f:
-                ocr_results = json.load(f)
                 
         except Exception as e:
             logger.error(f"Failed to load JSON inputs: {e}", exc_info=True)

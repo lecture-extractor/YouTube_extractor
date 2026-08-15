@@ -548,21 +548,19 @@ class SlideDetector:
         sensitive: bool = False
     ) -> Tuple[bool, float, Dict[str, Any]]:
         """
-        Analyzes change using precomputed inputs, avoiding re-calculation of edge filters, grayscale conversion, and hashing.
+        Analyzes change using precomputed inputs, cascading from cheap to expensive metrics.
         """
         h, w = gray_curr.shape[:2]
         ignore_mask = self._get_ignore_mask(h, w, face_boxes_curr)
         total_valid_pixels = np.sum(ignore_mask)
 
-        # Fallback if the face occupies 100% of the screen
         if total_valid_pixels == 0:
             return False, 0.0, {"change_level": "None"}
 
-        # 1. Image Hash (dhash Hamming distance normalized difference)
+        # OPTIMIZATION 2 (Stage 1): Image Hash
         hash_diff = (dhash_curr - dhash_prev) / 64.0
-        ssim_diff = hash_diff
-
-        # 2. Pixel Difference
+        
+        # OPTIMIZATION 2 (Stage 2): Pixel Difference
         pixel_abs_diff = cv2.absdiff(gray_curr, gray_prev)
         _, pixel_thresh = cv2.threshold(
             pixel_abs_diff, self.pixel_diff_threshold, 255, cv2.THRESH_BINARY
@@ -571,13 +569,20 @@ class SlideDetector:
         changed_pixels_count = np.sum(masked_pixel_diff == 255)
         pixel_change_ratio = changed_pixels_count / total_valid_pixels
 
-        # 3. Edge density
+        # EARLY EXIT CASCADE: If there is virtually zero hash change AND zero pixel change, skip everything else.
+        if hash_diff < 0.01 and pixel_change_ratio < 0.0002:
+            return False, hash_diff, {
+                "hash_diff": hash_diff,
+                "pixel_change_ratio": pixel_change_ratio,
+                "change_level": "None (Early Exit Stage 2)"
+            }
+
+        # Stage 3: Edge density and Grid-based change
         edge_diff = cv2.subtract(edge_curr, edge_prev)
         masked_edge_diff = cv2.bitwise_and(edge_diff, edge_diff, mask=ignore_mask)
         new_edge_pixels = np.sum(masked_edge_diff == 255)
         edge_change_ratio = new_edge_pixels / total_valid_pixels
 
-        # 4. Grid-based Localized change
         grid_h = h // self.grid_rows
         grid_w = w // self.grid_cols
         max_local_edge_change = 0.0
@@ -609,7 +614,6 @@ class SlideDetector:
                 if cell_edge_added_ratio > self.local_edge_threshold:
                     local_change_detected = True
 
-        is_ssim_trigger = ssim_diff > self.ssim_threshold
         is_hash_trigger = hash_diff > self.hash_threshold
         is_local_trigger = local_change_detected
         
@@ -624,7 +628,11 @@ class SlideDetector:
                 and (is_hash_trigger or is_local_trigger)
             )
 
+        # SSIM is bypassed for performance (Baseline behavior)
+        ssim_diff = hash_diff
         change_level = "None"
+        is_ssim_trigger = ssim_diff > self.ssim_threshold
+
         if is_significant_change:
             if is_ssim_trigger and ssim_diff > (self.ssim_threshold * 1.5):
                 change_level = "Level 1 (Large slide change)"

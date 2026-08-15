@@ -109,6 +109,68 @@ class OCRService:
 
         return sorted_boxes
 
+    @staticmethod
+    def get_ocr_similarity(t1: str, t2: str) -> float:
+        import difflib
+        import re
+        
+        def tokenize(text):
+            text = text.lower()
+            return set(re.findall(r'[\w\=\+\-\/\*\^\(\)]+', text))
+            
+        set1 = tokenize(t1)
+        set2 = tokenize(t2)
+        
+        if not set1 and not set2:
+            return 1.0
+        if not set1 or not set2:
+            return 0.0
+            
+        intersection = len(set1.intersection(set2))
+        
+        # Fuzzy fallback for OCR typos:
+        # If words are extremely similar but differ by 1 char, count them as intersection
+        diff1 = set1 - set2
+        diff2 = set2 - set1
+        fuzzy_matches = 0
+        
+        matched_in_2 = set()
+        for w1 in diff1:
+            if len(w1) < 3: continue
+            for w2 in diff2:
+                if w2 in matched_in_2: continue
+                if len(w2) < 3: continue
+                # if difflib ratio > 0.85, they are likely the same word
+                if difflib.SequenceMatcher(None, w1, w2).ratio() > 0.85:
+                    fuzzy_matches += 1
+                    matched_in_2.add(w2)
+                    break
+                    
+        total_intersection = intersection + fuzzy_matches
+        union = len(set1) + len(set2) - total_intersection
+        
+        return total_intersection / union if union > 0 else 1.0
+
+    def extract_text_from_frame(self, frame: np.ndarray) -> str:
+        """
+        Runs OCR on a single in-memory numpy array frame and returns the extracted text string.
+        """
+        if frame is None or frame.size == 0:
+            return ""
+            
+        try:
+            if self.paddle_service:
+                raw_results = self.paddle_service.readtext(frame)
+            else:
+                raw_results = self.reader.readtext(frame)
+                
+            sorted_boxes = self.sort_ocr_results(raw_results)
+            slide_text = "\n".join([box["text"] for box in sorted_boxes])
+            return slide_text
+        except Exception as e:
+            ocr_logger.error(f"Single-frame OCR extraction failed: {e}")
+            raise e
+
     def process_slides(
         self,
         slides_dir: str,

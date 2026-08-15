@@ -53,6 +53,9 @@ class ParallelFramePreprocessor:
     def _preprocess_frame(self, frame_idx: int, timestamp_seconds: float, frame: np.ndarray) -> Dict[str, Any]:
         """Preprocesses a single frame. Runs on the thread pool."""
         try:
+            # Reverted Optimization 1: Downscaling reduced accuracy for small text and increased CPU overhead.
+            # Using full resolution for OpenCV SIMD optimization.
+            
             # Grayscale conversion
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 

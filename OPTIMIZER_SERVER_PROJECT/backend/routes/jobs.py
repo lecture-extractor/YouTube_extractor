@@ -97,12 +97,18 @@ def get_job_downloads(
     local_pptx = os.path.join(local_output_dir, "lecture_presentation.pptx")
     local_pdf = os.path.join(local_output_dir, "lecture_presentation.pdf")
 
+    if job["status"] == "failed":
+        raise HTTPException(status_code=400, detail="Job failed. Downloads are not available.")
+        
+    if job["status"] != "completed":
+        raise HTTPException(status_code=400, detail="Job is still processing. Downloads will be available once completed.")
+
     # No format specified → return catalog of available files
     if format is None:
         files = {}
-        if storage.exists(pptx_key) or os.path.exists(local_pptx):
+        if storage.exists(pptx_key) or (os.path.exists(local_pptx) and os.path.getsize(local_pptx) > 0):
             files["pptx"] = f"/jobs/{job_id}/downloads?format=pptx"
-        if storage.exists(pdf_key) or os.path.exists(local_pdf):
+        if storage.exists(pdf_key) or (os.path.exists(local_pdf) and os.path.getsize(local_pdf) > 0):
             files["pdf"] = f"/jobs/{job_id}/downloads?format=pdf"
         return {"job_id": job_id, "status": job["status"], "downloads": files}
 
@@ -111,18 +117,18 @@ def get_job_downloads(
             url = storage.generate_presigned_url(pptx_key)
             if url:
                 return RedirectResponse(url=url, status_code=307)
-        if os.path.exists(local_pptx):
+        if os.path.exists(local_pptx) and os.path.getsize(local_pptx) > 0:
             return FileResponse(local_pptx, filename="lecture_presentation.pptx")
-        raise HTTPException(status_code=404, detail="PowerPoint file not found or still generating")
+        raise HTTPException(status_code=404, detail="PowerPoint file not found.")
 
     if format.lower() == "pdf":
         if storage.exists(pdf_key):
             url = storage.generate_presigned_url(pdf_key)
             if url:
                 return RedirectResponse(url=url, status_code=307)
-        if os.path.exists(local_pdf):
+        if os.path.exists(local_pdf) and os.path.getsize(local_pdf) > 0:
             return FileResponse(local_pdf, filename="lecture_presentation.pdf")
-        raise HTTPException(status_code=404, detail="PDF file not found or still generating")
+        raise HTTPException(status_code=404, detail="PDF file not found.")
 
     raise HTTPException(status_code=400, detail="Invalid format parameter. Choose 'pdf' or 'pptx'")
 
