@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Extractor Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Lecture Content Extractor</h1>
+            <p>Convert lecture videos and streams into high-quality presentations using PaddleOCR, Celery, and Cloudflare R2.</p>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Ingestion Form Panel -->
+            <div class="panel">
+                <h2>Submit Extraction Job</h2>
+                <form id="ingestion-form">
+                    
+                    <div class="form-group">
+                        <label for="video-url">Video Local Path or YouTube URL</label>
+                        <input type="text" id="video-url" class="input-control" placeholder="e.g. input/mock_lecture.mp4 or YouTube URL" required>
+                    </div>
+
+
+
+
+
+                    <div class="form-group">
+                        <label for="persistence">Persistence Frames</label>
+                        <input type="number" id="persistence" class="input-control" value="1" min="1" step="1">
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Processing Steps</label>
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                            <label class="checkbox-group">
+                                <input type="checkbox" id="ocr" checked> Run OCR Engine
+                            </label>
+                            <label class="checkbox-group">
+                                <input type="checkbox" id="ppt" checked> Generate PPTX
+                            </label>
+                            <label class="checkbox-group">
+                                <input type="checkbox" id="pdf" checked> Export PDF
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-submit" class="btn">Start Extraction</button>
+                </form>
+            </div>
+
+            <!-- Active Job Tracking Panel -->
+            <div class="panel">
+                <h2>Active Extraction Progress</h2>
+                <div id="tracker-container" class="tracker-status">
+                    <p id="tracker-idle" class="no-active-job">No active job currently running. Submit a video to begin tracking progress in real-time.</p>
+                    
+                    <!-- Dynamic Job Progress Details -->
+                    <div id="tracker-active" class="job-card" style="display: none;">
+                        <span id="active-job-id" class="job-id-badge">JOB ID: ...</span>
+                        <div id="active-stage" class="job-stage">Visual Slide Detection & Filtering</div>
+                        
+                        <div class="progress-container">
+                            <div id="active-progress-bar" class="progress-bar"></div>
+                        </div>
+
+                        <!-- Metrics Grid -->
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-label">Progress</div>
+                                <div id="metric-progress" class="metric-value">0.0%</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Slides Found</div>
+                                <div id="metric-slides" class="metric-value">0</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">ETA / Speed</div>
+                                <div id="metric-speed-eta" class="metric-value">--:--:--</div>
+                            </div>
+                        </div>
+
+                        <div id="active-message" style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.4;">
+                            Initializing worker pipeline...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Job History Section -->
+        <div class="history-section panel">
+            <div class="history-header">
+                <h2>Job Execution History</h2>
+                <button id="btn-refresh" class="btn-refresh">Refresh History</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Job ID</th>
+                            <th>Status</th>
+                            <th>Slides</th>
+                            <th>Submitted At</th>
+                            <th>Downloads & Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- Dynamic Job Rows -->
+                        <tr>
+                            <td colspan="5" class="text-center" style="color: var(--text-secondary); font-style: italic; padding: 30px 0;">
+                                Loading job history...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
