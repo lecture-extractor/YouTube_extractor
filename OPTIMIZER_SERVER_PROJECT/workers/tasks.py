@@ -33,7 +33,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from services.queue_manager import celery_app
-from services.job_manager import JobManager
+from services.job_manager import JobManager, get_redis
 from services.frame_extractor import FrameExtractor
 from services.slide_detector import SlideDetector
 from services.change_classifier import ChangeClassifier
@@ -52,6 +52,40 @@ def format_seconds(seconds: float) -> str:
     secs = int(seconds % 60)
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
+import functools
+
+def global_singleton_lock(func):
+    """
+    Decorator that ensures only one Celery worker processes an extraction task globally.
+    If the lock is held by another worker, it yields and retries later.
+    """
+    @functools.wraps(func)
+    def wrapper(self, job_id: str, video_path_or_url: str, params: dict, *args, **kwargs):
+        redis_client = get_redis()
+        # 4-hour timeout to prevent infinite locking if a worker crashes
+        lock = redis_client.lock("global_extraction_lock", timeout=14400, blocking_timeout=5)
+        
+        if not lock.acquire():
+            logger.warning(f"[Task {self.request.id}] Another extraction is currently running. Yielding to avoid CPU contention.")
+            JobManager.update_progress(
+                job_id,
+                current_step=0,
+                current_step_name="QUEUED: Waiting for active job to finish...",
+                progress=0.0,
+            )
+            # Delay retry for 30 seconds
+            raise self.retry(countdown=30, max_retries=1000)
+            
+        try:
+            return func(self, job_id, video_path_or_url, params, *args, **kwargs)
+        finally:
+            try:
+                lock.release()
+            except Exception as e:
+                logger.warning(f"Failed to release global lock: {e}")
+                
+    return wrapper
+
 
 @celery_app.task(
     bind=True,
@@ -62,6 +96,7 @@ def format_seconds(seconds: float) -> str:
     reject_on_worker_lost=True,
     track_started=True,
 )
+@global_singleton_lock
 def run_extraction_task(self, job_id: str, video_path_or_url: str, params: dict):
     """
     Main Celery task executing the full lecture extraction pipeline.
@@ -274,7 +309,7 @@ def run_extraction_task(self, job_id: str, video_path_or_url: str, params: dict)
                     candidate_edge = None
                     stable_count = 0
     
-                    if processed_candidates % 10 == 0:
+                    if processed_candidates % 3 == 0:
                         elapsed = max(0.001, time.time() - loop_start_time)
                         avg_speed = processed_candidates / elapsed
                         progress = min(100.0, (processed_candidates / total_candidates) * 100.0)
@@ -503,7 +538,7 @@ def run_extraction_task(self, job_id: str, video_path_or_url: str, params: dict)
                 logger.info(f"Job {job_id}: OCR is disabled via OCR_ENABLED feature flag.")
                 timing["ocr"] = 0.0
 
-            if params.get("ppt", True):
+            if params.get("ppt", True) or params.get("pdf", True):
                 ppt_start_time = time.time()
                 ppt_gen = PPTGenerator(output_dir=output_dir)
                 ppt_gen.generate()

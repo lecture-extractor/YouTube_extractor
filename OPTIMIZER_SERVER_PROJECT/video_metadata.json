@@ -1,0 +1,9 @@
+{
+    "title": "Benchmark Video",
+    "video_path": "/tmp/benchmark_video.mp4",
+    "duration": 13604.2,
+    "width": 640,
+    "height": 360,
+    "fps": 30.0,
+    "total_frames": 408126
+}

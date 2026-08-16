@@ -1,4 +1,4 @@
-const API_BASE = "/api";
+const API_BASE = "http://localhost:8000";
 
 let pollingInterval = null;
 let activeJobId = null;
@@ -97,10 +97,10 @@ async function handleFormSubmit(event) {
     event.preventDefault();
 
     const videoUrl = document.getElementById("video-url").value.trim();
-    const intervalInput = document.getElementById("interval").value;
-    const sensitivity = document.getElementById("sensitivity").value;
-    const ignoreBottom = parseFloat(document.getElementById("ignore-bottom").value);
-    const ignoreTop = parseFloat(document.getElementById("ignore-top").value);
+    const intervalInput = null;
+    const sensitivity = "medium";
+    const ignoreBottom = 0.08;
+    const ignoreTop = 0.0;
     const persistence = parseInt(document.getElementById("persistence").value);
     const ocr = document.getElementById("ocr").checked;
     const ppt = document.getElementById("ppt").checked;
@@ -163,8 +163,8 @@ function startTrackingJob(jobId) {
     document.getElementById("active-job-id").innerText = `JOB ID: ${jobId}`;
     updateTrackerUI(0.0, "pending", 0, "--:--:--", "Initializing worker task...");
 
-    // Poll every 1.5 seconds
-    pollingInterval = setInterval(() => pollJobStatus(jobId), 1500);
+    // Poll every 500ms for a smoother experience
+    pollingInterval = setInterval(() => pollJobStatus(jobId), 500);
 }
 
 // Poll job status from API
