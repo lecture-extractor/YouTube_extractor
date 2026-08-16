@@ -186,16 +186,24 @@ function startTrackingJob(jobId) {
 }
 
 async function handleJobUpdate(jobId, status) {
-    // Get job details to check main status (optional, but good for error messages)
-    let jobDetail = null;
-    try {
-        const jobResponse = await fetch(`${API_BASE}/jobs/${jobId}`);
-        if (jobResponse.ok) {
-            jobDetail = await jobResponse.json();
-        }
-    } catch (e) {}
+    let mainStatus = status.status;
+    let errorMessage = status.error_message;
+
+    // The first WS payload might lack the global 'status' and 'error_message'
+    // If it's missing, fall back to a single HTTP request to get them, 
+    // otherwise avoid redundant HTTP polling
+    if (!mainStatus) {
+        try {
+            const jobResponse = await fetch(`${API_BASE}/jobs/${jobId}`);
+            if (jobResponse.ok) {
+                const jobDetail = await jobResponse.json();
+                mainStatus = jobDetail.status;
+                errorMessage = jobDetail.error_message;
+            }
+        } catch (e) {}
+    }
     
-    const mainStatus = jobDetail ? jobDetail.status : status.status || "running";
+    mainStatus = mainStatus || "running";
     
     let speedEtaText = "--:--:--";
     if (status.current_step === "1" && parseFloat(status.speed) > 0) {
@@ -209,7 +217,7 @@ async function handleJobUpdate(jobId, status) {
         status.current_step_name || "pending",
         parseInt(status.slides_found) || 0,
         speedEtaText,
-        jobDetail && jobDetail.error_message ? `Error: ${jobDetail.error_message}` : `Step ${status.current_step}/4: ${status.current_step_name}`
+        errorMessage ? `Error: ${errorMessage}` : `Step ${status.current_step}/4: ${status.current_step_name}`
     );
 
     // Terminal states
@@ -225,7 +233,7 @@ async function handleJobUpdate(jobId, status) {
             document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
         } else if (mainStatus === "failed") {
             document.getElementById("active-stage").innerHTML = `Job Failed`;
-            let displayMsg = (jobDetail && jobDetail.error_message) ? jobDetail.error_message : "An unexpected error occurred during extraction.";
+            let displayMsg = errorMessage ? errorMessage : "An unexpected error occurred during extraction.";
             
             // Map application-level error codes
             if (displayMsg.includes("[AUTH_REQUIRED]")) {
