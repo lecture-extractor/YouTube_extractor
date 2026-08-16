@@ -17,6 +17,9 @@ Thumbs.db
 
 # Project Outputs and Logs
 outputs/
+slides/
+*.jpg
+*.log
 logs/
 temp/
 input/
