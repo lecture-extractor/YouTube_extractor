@@ -1,5 +1,5 @@
-const API_BASE = "http://localhost:8000";
-const WS_BASE = API_BASE.replace(/^http/, "ws");
+const API_BASE = "/api";
+const WS_BASE = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api`;
 
 let activeJobId = null;
 let wsConnection = null;
