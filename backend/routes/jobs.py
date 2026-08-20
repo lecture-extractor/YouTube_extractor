@@ -10,14 +10,15 @@ import sys
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
+import asyncio
 
 # Ensure project root is importable
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from backend.models.job import JobCreate, JobDetail, JobStatus
-from services.job_manager import JobManager
+from services.job_manager import JobManager, get_redis
 from services.queue_manager import QueueMonitor
 
 logger = logging.getLogger("backend.jobs")
@@ -74,6 +75,55 @@ def get_job_status(job_id: str):
     if not status:
         raise HTTPException(status_code=404, detail="Job not found")
     return status
+
+
+@router.websocket("/{job_id}/ws")
+async def websocket_job_status(websocket: WebSocket, job_id: str):
+    """
+    Real-time WebSocket endpoint that streams job progress via Redis Pub/Sub.
+    """
+    await websocket.accept()
+    
+    status = _job_manager.get_job_status(job_id)
+    if not status:
+        await websocket.close(code=1008, reason="Job not found")
+        return
+        
+    # Send the initial status immediately
+    await websocket.send_json(status)
+        
+    r = get_redis()
+    pubsub = r.pubsub()
+    channel_name = f"job_updates:{job_id}"
+    pubsub.subscribe(channel_name)
+    
+    try:
+        while True:
+            message = pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
+            if message and message["type"] == "message":
+                data = message["data"]
+                if isinstance(data, bytes):
+                    data = data.decode("utf-8")
+                await websocket.send_text(data)
+                
+                import json
+                parsed = json.loads(data)
+                if parsed.get("status") in ["completed", "failed", "cancelled"]:
+                    break
+                    
+            await asyncio.sleep(0.05)
+    except WebSocketDisconnect:
+        pass
+    except Exception as e:
+        logger.error(f"WebSocket error for job {job_id}: {e}")
+    finally:
+        pubsub.unsubscribe(channel_name)
+        pubsub.close()
+        
+        try:
+            await websocket.close()
+        except:
+            pass
 
 
 @router.get("/{job_id}/downloads")

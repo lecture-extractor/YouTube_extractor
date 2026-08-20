@@ -1,7 +1,9 @@
 const API_BASE = "/api";
+const WS_BASE = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api`;
 
 let pollingInterval = null;
 let activeJobId = null;
+let wsConnection = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     // Initial fetch of job history
@@ -152,6 +154,11 @@ async function handleFormSubmit(event) {
 function startTrackingJob(jobId) {
     if (pollingInterval) {
         clearInterval(pollingInterval);
+        pollingInterval = null;
+    }
+    if (wsConnection) {
+        wsConnection.close();
+        wsConnection = null;
     }
 
     activeJobId = jobId;
@@ -163,106 +170,151 @@ function startTrackingJob(jobId) {
     document.getElementById("active-job-id").innerText = `JOB ID: ${jobId}`;
     updateTrackerUI(0.0, "pending", 0, "--:--:--", "Initializing worker task...");
 
-    // Poll every 1.5 seconds
-    pollingInterval = setInterval(() => pollJobStatus(jobId), 1500);
+    // 1. Try WebSocket
+    wsConnection = new WebSocket(`${WS_BASE}/jobs/${jobId}/ws`);
+    
+    wsConnection.onmessage = async (event) => {
+        try {
+            const status = JSON.parse(event.data);
+            handleJobUpdate(jobId, status);
+        } catch (err) {
+            console.error("Error parsing WS message:", err);
+        }
+    };
+    
+    wsConnection.onerror = (error) => {
+        console.error("WebSocket error:", error);
+    };
+    
+    wsConnection.onclose = () => {
+        console.log("WebSocket connection closed.");
+        // If it closes and we haven't hit a terminal state, fallback to polling
+        if (activeJobId === jobId && !pollingInterval) {
+            console.log("Falling back to HTTP polling...");
+            pollingInterval = setInterval(() => pollJobStatus(jobId), 3000);
+        }
+    };
 }
 
-// Poll job status from API
+async function handleJobUpdate(jobId, status) {
+    let mainStatus = status.status;
+    let errorMessage = status.error_message;
+
+    // The first WS payload might lack the global 'status' and 'error_message'
+    if (!mainStatus) {
+        try {
+            const jobResponse = await fetch(`${API_BASE}/jobs/${jobId}`);
+            if (jobResponse.ok) {
+                const jobDetail = await jobResponse.json();
+                mainStatus = jobDetail.status;
+                errorMessage = jobDetail.error_message;
+            }
+        } catch (e) {}
+    }
+    
+    mainStatus = mainStatus || "running";
+    
+    let speedEtaText = "--:--:--";
+    if (status.current_step === 1 && parseFloat(status.speed) > 0) {
+        speedEtaText = `${status.eta} / ${status.speed} fps`;
+    } else if (parseInt(status.current_step) > 1) {
+        speedEtaText = "N/A";
+    }
+
+    let displayMessage = "";
+    let displayStage = status.current_step_name || "pending";
+    
+    if (mainStatus === "pending") {
+        displayStage = "QUEUED";
+        displayMessage = "Waiting for worker allocation...";
+    } else if (errorMessage) {
+        displayMessage = `Error: ${errorMessage}`;
+    } else {
+        let stepText = status.current_step > 0 ? `Step ${status.current_step}/4:` : "Initializing:";
+        displayMessage = `${stepText} ${status.current_step_name}`;
+    }
+
+    updateTrackerUI(
+        parseFloat(status.progress) || 0,
+        displayStage,
+        parseInt(status.slides_found) || 0,
+        speedEtaText,
+        displayMessage
+    );
+
+    // Terminal states
+    if (["completed", "failed", "cancelled"].includes(mainStatus)) {
+        if (wsConnection) {
+            wsConnection.onclose = null; // Prevent fallback polling
+            wsConnection.close();
+            wsConnection = null;
+        }
+        if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+        activeJobId = null;
+
+        if (mainStatus === "completed") {
+            document.getElementById("active-stage").innerHTML = `Completed Successfully!`;
+            document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
+        } else if (mainStatus === "failed") {
+            document.getElementById("active-stage").innerHTML = `Job Failed`;
+            let displayMsg = errorMessage || "An unexpected error occurred during extraction.";
+            
+            // Map application-level error codes
+            if (displayMsg.includes("[AUTH_REQUIRED]")) {
+                displayMsg = "<strong>Authentication Required:</strong> This YouTube video requires authenticated access. Configure valid YouTube authentication for the extractor and retry.";
+            } else if (displayMsg.includes("[AUTH_EXPIRED]")) {
+                displayMsg = "<strong>Authentication Expired:</strong> The configured YouTube authentication is no longer valid. Refresh the authentication and retry.";
+            } else if (displayMsg.includes("[AGE_RESTRICTED]")) {
+                displayMsg = "<strong>Age Restricted:</strong> This video is age-restricted. Please supply a valid authentication cookie.";
+            } else if (displayMsg.includes("[VIDEO_UNAVAILABLE]")) {
+                displayMsg = "<strong>Unavailable:</strong> This YouTube video is unavailable or has been removed.";
+            } else if (displayMsg.includes("[VIDEO_PRIVATE]")) {
+                displayMsg = "<strong>Private Video:</strong> This YouTube video is private and cannot be processed.";
+            } else if (displayMsg.includes("[GEO_RESTRICTED]")) {
+                displayMsg = "<strong>Geo-Restricted:</strong> This video is not available in the server's region.";
+            } else if (displayMsg.includes("[MEMBERS_ONLY]")) {
+                displayMsg = "<strong>Members Only:</strong> This is a members-only video. Appropriate authentication is required.";
+            } else if (displayMsg.includes("[RATE_LIMITED]")) {
+                displayMsg = "<strong>Rate Limited:</strong> YouTube rate limit exceeded. Please try again later.";
+            } else if (displayMsg.includes("[BOT_VERIFICATION]")) {
+                displayMsg = "<strong>Bot Verification:</strong> YouTube blocked access requiring CAPTCHA/bot verification.";
+            }
+            
+            document.getElementById("active-message").innerHTML = displayMsg;
+        } else {
+            document.getElementById("active-stage").innerHTML = `Job Cancelled`;
+            document.getElementById("active-message").innerHTML = "Task cancelled by user request.";
+        }
+
+        // Re-enable form
+        const btnSubmit = document.getElementById("btn-submit");
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = `Start Extraction`;
+        document.getElementById("ingestion-form").reset();
+        
+        // Refresh job history automatically
+        fetchJobHistory();
+    }
+}
+
+// Poll job status from API (Fallback mechanism)
 async function pollJobStatus(jobId) {
+    if (activeJobId !== jobId) return;
+    
     try {
         const response = await fetch(`${API_BASE}/jobs/${jobId}/status`);
         if (!response.ok) {
             throw new Error(`Failed to fetch status: ${response.status}`);
         }
         const status = await response.json();
-
-        // Get job details to check main status
-        const jobResponse = await fetch(`${API_BASE}/jobs/${jobId}`);
-        const jobDetail = jobResponse.ok ? await jobResponse.json() : null;
         
-        const mainStatus = jobDetail ? jobDetail.status : "running";
-        
-        let speedEtaText = "--:--:--";
-        if (status.current_step === 1 && status.speed > 0) {
-            speedEtaText = `${status.eta} / ${status.speed} fps`;
-        } else if (status.current_step > 1) {
-            speedEtaText = "N/A";
-        }
-
-        let displayMessage = "";
-        let displayStage = status.current_step_name;
-        
-        if (mainStatus === "pending") {
-            displayStage = "QUEUED";
-            displayMessage = "Waiting for worker allocation...";
-        } else if (jobDetail && jobDetail.error_message) {
-            displayMessage = `Error: ${jobDetail.error_message}`;
-        } else {
-            // It is running and has a valid step
-            let stepText = status.current_step > 0 ? `Step ${status.current_step}/4:` : "Initializing:";
-            displayMessage = `${stepText} ${status.current_step_name}`;
-        }
-
-        updateTrackerUI(
-            status.progress,
-            displayStage,
-            status.slides_found,
-            speedEtaText,
-            displayMessage
-        );
-
-        // Terminal states
-        if (["completed", "failed", "cancelled"].includes(mainStatus)) {
-            clearInterval(pollingInterval);
-            pollingInterval = null;
-            activeJobId = null;
-
-            if (mainStatus === "completed") {
-                document.getElementById("active-stage").innerHTML = `Completed Successfully!`;
-                document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
-            } else if (mainStatus === "failed") {
-                document.getElementById("active-stage").innerHTML = `Job Failed`;
-                let displayMsg = jobDetail.error_message || "An unexpected error occurred during extraction.";
-                
-                // Map application-level error codes
-                if (displayMsg.includes("[AUTH_REQUIRED]")) {
-                    displayMsg = "<strong>Authentication Required:</strong> This YouTube video requires authenticated access. Configure valid YouTube authentication for the extractor and retry.";
-                } else if (displayMsg.includes("[AUTH_EXPIRED]")) {
-                    displayMsg = "<strong>Authentication Expired:</strong> The configured YouTube authentication is no longer valid. Refresh the authentication and retry.";
-                } else if (displayMsg.includes("[AGE_RESTRICTED]")) {
-                    displayMsg = "<strong>Age Restricted:</strong> This video is age-restricted. Please supply a valid authentication cookie.";
-                } else if (displayMsg.includes("[VIDEO_UNAVAILABLE]")) {
-                    displayMsg = "<strong>Unavailable:</strong> This YouTube video is unavailable or has been removed.";
-                } else if (displayMsg.includes("[VIDEO_PRIVATE]")) {
-                    displayMsg = "<strong>Private Video:</strong> This YouTube video is private and cannot be processed.";
-                } else if (displayMsg.includes("[GEO_RESTRICTED]")) {
-                    displayMsg = "<strong>Geo-Restricted:</strong> This video is not available in the server's region.";
-                } else if (displayMsg.includes("[MEMBERS_ONLY]")) {
-                    displayMsg = "<strong>Members Only:</strong> This is a members-only video. Appropriate authentication is required.";
-                } else if (displayMsg.includes("[RATE_LIMITED]")) {
-                    displayMsg = "<strong>Rate Limited:</strong> YouTube rate limit exceeded. Please try again later.";
-                } else if (displayMsg.includes("[BOT_VERIFICATION]")) {
-                    displayMsg = "<strong>Bot Verification:</strong> YouTube blocked access requiring CAPTCHA/bot verification.";
-                }
-                
-                document.getElementById("active-message").innerHTML = displayMsg;
-            } else {
-                document.getElementById("active-stage").innerHTML = `Job Cancelled`;
-                document.getElementById("active-message").innerHTML = "Task cancelled by user request.";
-            }
-
-            // Re-enable form
-            const btnSubmit = document.getElementById("btn-submit");
-            btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `Start Extraction`;
-            document.getElementById("ingestion-form").reset();
-
-            // Refresh history list
-            fetchJobHistory();
-        }
-
+        // Feed into the unified update handler
+        handleJobUpdate(jobId, status);
     } catch (error) {
-        console.error("Error polling job status:", error);
+        console.error("Polling error:", error);
     }
 }
 
