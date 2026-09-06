@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 
 class JobCreate(BaseModel):
+    class_id: str = Field(..., description="ID of the class/room for isolation")
     video_path_or_url: str = Field(..., description="Local path to MP4 or YouTube URL")
     interval: Optional[float] = Field(None, description="Sampling interval in seconds. If None, auto-calculated.")
     sensitivity: str = Field("medium", description="Sensitivity level: low, medium, or high")
@@ -23,6 +24,7 @@ class JobStatus(BaseModel):
 
 class JobDetail(BaseModel):
     job_id: str
+    class_id: str
     status: str  # pending, running, completed, failed, cancelled
     video_path_or_url: str
     output_dir: str

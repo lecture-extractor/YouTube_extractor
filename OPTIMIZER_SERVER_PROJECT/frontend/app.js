@@ -1,7 +1,8 @@
 const API_BASE = "http://localhost:8000";
 
-let pollingInterval = null;
+let activeWebSocket = null;
 let activeJobId = null;
+let currentClassId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     // Initial fetch of job history
@@ -17,7 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // Fetch and Render Job History
 async function fetchJobHistory() {
     try {
-        const response = await fetch(`${API_BASE}/jobs`);
+        const url = currentClassId ? `${API_BASE}/jobs?class_id=${currentClassId}` : `${API_BASE}/jobs`;
+        const response = await fetch(url);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -96,6 +98,9 @@ function renderHistoryTable(jobs) {
 async function handleFormSubmit(event) {
     event.preventDefault();
 
+    const classId = document.getElementById("class-id").value.trim();
+    currentClassId = classId;
+
     const videoUrl = document.getElementById("video-url").value.trim();
     const intervalInput = null;
     const sensitivity = "medium";
@@ -107,6 +112,7 @@ async function handleFormSubmit(event) {
     const pdf = document.getElementById("pdf").checked;
 
     const payload = {
+        class_id: classId,
         video_path_or_url: videoUrl,
         interval: intervalInput ? parseFloat(intervalInput) : null,
         sensitivity: sensitivity,
@@ -148,10 +154,11 @@ async function handleFormSubmit(event) {
     }
 }
 
-// Start tracking a running job
+// Start tracking a running job using WebSockets
 function startTrackingJob(jobId) {
-    if (pollingInterval) {
-        clearInterval(pollingInterval);
+    if (activeWebSocket) {
+        activeWebSocket.close();
+        activeWebSocket = null;
     }
 
     activeJobId = jobId;
@@ -163,24 +170,40 @@ function startTrackingJob(jobId) {
     document.getElementById("active-job-id").innerText = `JOB ID: ${jobId}`;
     updateTrackerUI(0.0, "pending", 0, "--:--:--", "Initializing worker task...");
 
-    // Poll every 500ms for a smoother experience
-    pollingInterval = setInterval(() => pollJobStatus(jobId), 500);
+    if (!currentClassId) return;
+
+    // Connect WebSocket
+    const wsUrl = `ws://localhost:8000/ws/class/${currentClassId}`;
+    activeWebSocket = new WebSocket(wsUrl);
+
+    activeWebSocket.onmessage = function(event) {
+        try {
+            const data = JSON.parse(event.data);
+            
+            // Only update if it's the job we're tracking
+            if (data.job_id && data.job_id !== activeJobId) return;
+            
+            handleWebSocketMessage(data);
+        } catch (e) {
+            console.error("Error parsing WS message", e);
+        }
+    };
+
+    activeWebSocket.onclose = function() {
+        console.log("WebSocket connection closed.");
+    };
 }
 
-// Poll job status from API
-async function pollJobStatus(jobId) {
+// Handle incoming websocket data instead of polling
+function handleWebSocketMessage(status) {
     try {
-        const response = await fetch(`${API_BASE}/jobs/${jobId}/status`);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch status: ${response.status}`);
-        }
-        const status = await response.json();
-
-        // Get job details to check main status
-        const jobResponse = await fetch(`${API_BASE}/jobs/${jobId}`);
-        const jobDetail = jobResponse.ok ? await jobResponse.json() : null;
+        // Ensure data types
+        status.progress = parseFloat(status.progress) || 0.0;
+        status.current_step = parseInt(status.current_step) || 0;
+        status.slides_found = parseInt(status.slides_found) || 0;
+        status.speed = parseFloat(status.speed) || 0.0;
         
-        const mainStatus = jobDetail ? jobDetail.status : "running";
+        const mainStatus = status.status || "running";
         
         let speedEtaText = "--:--:--";
         if (status.current_step === 1 && status.speed > 0) {
@@ -194,13 +217,15 @@ async function pollJobStatus(jobId) {
             status.current_step_name,
             status.slides_found,
             speedEtaText,
-            jobDetail && jobDetail.error_message ? `Error: ${jobDetail.error_message}` : `Step ${status.current_step}/4: ${status.current_step_name}`
+            status.error_message ? `Error: ${status.error_message}` : `Step ${status.current_step}/4: ${status.current_step_name}`
         );
 
         // Terminal states
         if (["completed", "failed", "cancelled"].includes(mainStatus)) {
-            clearInterval(pollingInterval);
-            pollingInterval = null;
+            if (activeWebSocket) {
+                activeWebSocket.close();
+                activeWebSocket = null;
+            }
             activeJobId = null;
 
             if (mainStatus === "completed") {
@@ -208,7 +233,7 @@ async function pollJobStatus(jobId) {
                 document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
             } else if (mainStatus === "failed") {
                 document.getElementById("active-stage").innerHTML = `Job Failed`;
-                let displayMsg = jobDetail.error_message || "An unexpected error occurred during extraction.";
+                let displayMsg = status.error_message || "An unexpected error occurred during extraction.";
                 
                 // Map application-level error codes
                 if (displayMsg.includes("[AUTH_REQUIRED]")) {
@@ -248,7 +273,7 @@ async function pollJobStatus(jobId) {
         }
 
     } catch (error) {
-        console.error("Error polling job status:", error);
+        console.error("Error processing job status message:", error);
     }
 }
 
@@ -282,8 +307,10 @@ async function handleDeleteJob(jobId) {
 
         // If we cancelled the currently tracked job, stop polling
         if (isCancel) {
-            clearInterval(pollingInterval);
-            pollingInterval = null;
+            if (activeWebSocket) {
+                activeWebSocket.close();
+                activeWebSocket = null;
+            }
             activeJobId = null;
             
             document.getElementById("tracker-idle").style.display = "block";

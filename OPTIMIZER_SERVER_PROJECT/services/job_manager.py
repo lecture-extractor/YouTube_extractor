@@ -57,7 +57,7 @@ class JobManager:
     # Job Creation
     # ------------------------------------------------------------------
 
-    def create_job(self, video_path_or_url: str, params: dict) -> dict:
+    def create_job(self, class_id: str, video_path_or_url: str, params: dict) -> dict:
         """
         Create a new job record in Redis and dispatch it to Celery.
 
@@ -71,6 +71,7 @@ class JobManager:
 
         job_data = {
             "job_id": job_id,
+            "class_id": class_id,
             "status": "pending",
             "video_path_or_url": video_path_or_url,
             "output_dir": output_dir,
@@ -136,13 +137,15 @@ class JobManager:
             "current_step_name": data.get("current_step_name", "pending"),
         }
 
-    def list_jobs(self) -> List[dict]:
-        """List all known jobs with their current details."""
+    def list_jobs(self, class_id: str = None) -> List[dict]:
+        """List all known jobs, optionally filtered by class_id."""
         job_ids = self.r.smembers(_jobs_index_key())
         jobs = []
         for jid in job_ids:
             detail = self.get_job(jid)
             if detail:
+                if class_id and detail.get("class_id") != class_id:
+                    continue
                 jobs.append(detail)
         return sorted(jobs, key=lambda j: j.get("created_at", ""), reverse=True)
 
@@ -209,6 +212,14 @@ class JobManager:
 
         if updates:
             r.hset(key, mapping=updates)
+            
+            # Broadcast updates to the specific class_id channel
+            class_id = r.hget(key, "class_id")
+            if class_id:
+                # Include job_id so frontend knows which job is updating
+                pub_data = updates.copy()
+                pub_data["job_id"] = job_id
+                r.publish(f"channel:class_id:{class_id}", json.dumps(pub_data))
 
     # ------------------------------------------------------------------
     # Job Cancellation & Deletion
@@ -286,6 +297,7 @@ class JobManager:
         """Convert flat Redis hash data into structured job detail dict."""
         return {
             "job_id": data.get("job_id", ""),
+            "class_id": data.get("class_id", ""),
             "status": data.get("status", "unknown"),
             "video_path_or_url": data.get("video_path_or_url", ""),
             "output_dir": data.get("output_dir", ""),

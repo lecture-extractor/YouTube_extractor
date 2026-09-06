@@ -10,7 +10,7 @@ import sys
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 
 # Ensure project root is importable
@@ -48,14 +48,14 @@ def create_job(payload: JobCreate):
         "pdf": payload.pdf,
     }
 
-    job = _job_manager.create_job(payload.video_path_or_url, params)
+    job = _job_manager.create_job(payload.class_id, payload.video_path_or_url, params)
     return job
 
 
 @router.get("", response_model=list)
-def list_jobs():
+def list_jobs(class_id: Optional[str] = Query(None, description="Filter jobs by class ID")):
     """List all jobs (most recent first)."""
-    return _job_manager.list_jobs()
+    return _job_manager.list_jobs(class_id=class_id)
 
 
 @router.get("/{job_id}", response_model=JobDetail)
@@ -154,3 +154,47 @@ def delete_job(job_id: str):
 def get_queue_status():
     """Returns a summary of the Celery worker queue health."""
     return _queue_monitor.get_queue_summary()
+
+# ==========================================
+# WEBSOCKET ENDPOINT FOR REAL-TIME UPDATES
+# ==========================================
+import asyncio
+import json
+
+@router.websocket("/ws/class/{class_id}")
+async def websocket_class_status(websocket: WebSocket, class_id: str):
+    """
+    WebSocket endpoint for real-time job updates scoped by class_id.
+    Subscribes to a Redis Pub/Sub channel and pushes updates to the client.
+    """
+    await websocket.accept()
+    
+    # We use aioredis (or redis-py async) to subscribe, but since the rest of the 
+    # app uses synchronous redis, we can use a thread executor or create a dedicated 
+    # async redis connection. Here we create an async connection for the websocket.
+    import redis.asyncio as aioredis
+    from services.queue_manager import REDIS_URL
+    
+    redis_conn = await aioredis.from_url(REDIS_URL, decode_responses=True)
+    pubsub = redis_conn.pubsub()
+    channel_name = f"channel:class_id:{class_id}"
+    await pubsub.subscribe(channel_name)
+    
+    try:
+        while True:
+            # Check for messages with a small timeout
+            message = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
+            if message:
+                data = json.loads(message["data"])
+                await websocket.send_json(data)
+            
+            # This sleep allows the async loop to yield control so FastAPI doesn't block
+            await asyncio.sleep(0.01)
+    except WebSocketDisconnect:
+        logger.info(f"WebSocket client disconnected from class {class_id}")
+    except Exception as e:
+        logger.error(f"WebSocket error in class {class_id}: {e}")
+    finally:
+        await pubsub.unsubscribe(channel_name)
+        await pubsub.close()
+        await redis_conn.close()

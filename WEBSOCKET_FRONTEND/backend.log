@@ -1,0 +1,541 @@
+INFO:     127.0.0.1:52432 - "GET /jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52451 - "GET /jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "POST /jobs HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52454 - "GET /jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52454 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52493 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52493 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52495 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52495 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52497 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52524 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52528 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52532 - "GET /jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52535 - "GET /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892/downloads?format=pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64420 - "OPTIONS /jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64420 - "POST /jobs HTTP/1.1" 201 Created
+INFO:     127.0.0.1:64420 - "GET /jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64424 - "GET /jobs/86dfcd42-02d4-4e20-8b8f-fc60c671eaf7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64424 - "GET /jobs/86dfcd42-02d4-4e20-8b8f-fc60c671eaf7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64424 - "GET /jobs/86dfcd42-02d4-4e20-8b8f-fc60c671eaf7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64424 - "GET /jobs/86dfcd42-02d4-4e20-8b8f-fc60c671eaf7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55297 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55298 - "GET /jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55300 - "POST /jobs HTTP/1.1" 201 Created
+INFO:     127.0.0.1:55303 - "DELETE /jobs/64affacd-20f0-4409-b7d9-e3eae12ba216 HTTP/1.1" 200 OK
+INFO:     Started server process [53288]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-08-16 16:34:02,922 [INFO] services.job_manager: Job 85203efa-d43a-47cd-b4b3-cefaebd37892 created and dispatched to Celery (task_id=85203efa-d43a-47cd-b4b3-cefaebd37892)
+INFO:     127.0.0.1:52461 - "WebSocket /jobs/85203efa-d43a-47cd-b4b3-cefaebd37892/ws" [accepted]
+INFO:     connection open
+2026-08-16 16:45:17,366 [WARNING] services.storage_service: R2 Storage missing environment variables: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT_URL, R2_BUCKET_NAME. R2 storage fallback will be used.
+2026-08-18 22:44:40,857 [INFO] services.job_manager: Job 86dfcd42-02d4-4e20-8b8f-fc60c671eaf7 created and dispatched to Celery (task_id=86dfcd42-02d4-4e20-8b8f-fc60c671eaf7)
+INFO:     127.0.0.1:64422 - "WebSocket /jobs/86dfcd42-02d4-4e20-8b8f-fc60c671eaf7/ws" [accepted]
+INFO:     connection open
+2026-08-20 19:43:20,915 [INFO] services.job_manager: Job 64affacd-20f0-4409-b7d9-e3eae12ba216 created and dispatched to Celery (task_id=64affacd-20f0-4409-b7d9-e3eae12ba216)
+INFO:     127.0.0.1:55302 - "WebSocket /jobs/64affacd-20f0-4409-b7d9-e3eae12ba216/ws" [accepted]
+INFO:     connection open
+2026-08-20 19:43:21,264 [INFO] services.job_manager: Revoked Celery task 64affacd-20f0-4409-b7d9-e3eae12ba216 for job 64affacd-20f0-4409-b7d9-e3eae12ba216
+2026-08-20 19:43:21,265 [INFO] services.job_manager: Deleted local output directory: /Users/adityasrivastava/Desktop/lecture_extractor/WEBSOCKET_FRONTEND/outputs/64affacd-20f0-4409-b7d9-e3eae12ba216
+2026-08-20 19:43:21,265 [WARNING] services.storage_service: R2 Storage missing environment variables: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT_URL, R2_BUCKET_NAME. R2 storage fallback will be used.
+2026-08-20 19:43:21,265 [INFO] services.job_manager: Deleted R2 output folder: jobs/64affacd-20f0-4409-b7d9-e3eae12ba216
+2026-08-20 19:43:21,268 [INFO] services.job_manager: Job 64affacd-20f0-4409-b7d9-e3eae12ba216 fully deleted from Redis
+2026-09-01 00:13:47,400 [ERROR] backend.jobs: WebSocket error for job 64affacd-20f0-4409-b7d9-e3eae12ba216: Error 61 connecting to localhost:6379. Connection refused.
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 120, in call_with_retry
+    return do()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1308, in <lambda>
+    lambda: command(*args, **kwargs),
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1385, in try_read
+    if not conn.can_read(timeout=timeout):
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1387, in can_read
+    return self._parser.can_read(timeout)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/_parsers/base.py", line 169, in can_read
+    return self._buffer.can_read(timeout)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/_parsers/socket.py", line 97, in can_read
+    return bool(self.unread_bytes()) or self._read_from_socket(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/_parsers/socket.py", line 67, in _read_from_socket
+    raise ConnectionError(SERVER_CLOSED_CONNECTION_ERROR)
+redis.exceptions.ConnectionError: Connection closed by server.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1055, in connect_check_health
+    sock = self._connect()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1617, in _connect
+    raise err
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1601, in _connect
+    sock.connect(socket_address)
+ConnectionRefusedError: [Errno 61] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/adityasrivastava/Desktop/lecture_extractor/WEBSOCKET_FRONTEND/backend/routes/jobs.py", line 99, in websocket_job_status
+    message = pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1609, in get_message
+    response = self.parse_response(block=(timeout is None), timeout=timeout)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1399, in parse_response
+    response = self._execute(conn, try_read)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1307, in _execute
+    response = conn.retry.call_with_retry(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 127, in call_with_retry
+    fail(error, failures)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1304, in failure_callback
+    self._reconnect(conn, error, failure_count, start_time, command_name)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1278, in _reconnect
+    conn.connect()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1028, in connect
+    self.retry.call_with_retry(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 132, in call_with_retry
+    raise error
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 120, in call_with_retry
+    return do()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1029, in <lambda>
+    lambda: self.connect_check_health(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1077, in connect_check_health
+    raise e
+redis.exceptions.ConnectionError: Error 61 connecting to localhost:6379. Connection refused.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1049, in connect_check_health
+    sock = self.retry.call_with_retry(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 120, in call_with_retry
+    return do()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1617, in _connect
+    raise err
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1601, in _connect
+    sock.connect(socket_address)
+ConnectionRefusedError: [Errno 61] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 120, in call_with_retry
+    return do()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1308, in <lambda>
+    lambda: command(*args, **kwargs),
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1371, in send_command
+    self.send_packed_command(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1341, in send_packed_command
+    self.connect_check_health(check_health=False)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1077, in connect_check_health
+    raise e
+redis.exceptions.ConnectionError: Error 61 connecting to localhost:6379. Connection refused.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1055, in connect_check_health
+    sock = self._connect()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1617, in _connect
+    raise err
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1601, in _connect
+    sock.connect(socket_address)
+ConnectionRefusedError: [Errno 61] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/uvicorn/protocols/websockets/websockets_sansio_impl.py", line 409, in run_asgi
+    result = await self.app(self.scope, self.receive, self.send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/middleware/cors.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/routing.py", line 1802, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/routing.py", line 350, in handle
+    await self.app(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/routing.py", line 184, in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/routing.py", line 181, in app
+    await func(session)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/fastapi/routing.py", line 796, in app
+    await dependant.call(**solved_result.values)
+  File "/Users/adityasrivastava/Desktop/lecture_extractor/WEBSOCKET_FRONTEND/backend/routes/jobs.py", line 110, in websocket_job_status
+    pubsub.unsubscribe(channel_name)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1532, in unsubscribe
+    return self.execute_command("UNSUBSCRIBE", *args)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1232, in execute_command
+    self._execute(connection, connection.send_command, *args, **kwargs)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1307, in _execute
+    response = conn.retry.call_with_retry(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 127, in call_with_retry
+    fail(error, failures)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1304, in failure_callback
+    self._reconnect(conn, error, failure_count, start_time, command_name)
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/client.py", line 1278, in _reconnect
+    conn.connect()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1028, in connect
+    self.retry.call_with_retry(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 132, in call_with_retry
+    raise error
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/retry.py", line 120, in call_with_retry
+    return do()
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1029, in <lambda>
+    lambda: self.connect_check_health(
+  File "/opt/anaconda3/envs/ml_env/lib/python3.10/site-packages/redis/connection.py", line 1077, in connect_check_health
+    raise e
+redis.exceptions.ConnectionError: Error 61 connecting to localhost:6379. Connection refused.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [53288]
+/var/folders/hy/krtsct2d0gv95pwgnclm5tcc0000gn/T/tmpgfuiolw3: line 17: 53288 Terminated: 15          uvicorn backend.main:app --host 0.0.0.0 --port 8000
+ERROR conda.cli.main_run:execute(142): `conda run uvicorn backend.main:app --host 0.0.0.0 --port 8000` failed. (See above for error)
