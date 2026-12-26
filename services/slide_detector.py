@@ -24,6 +24,11 @@ class SlideDetector:
         w_hash: float = 0.3,
         w_pixel: float = 0.15,
         w_edge: float = 0.15,
+        # Decision mode: "legacy" = original rule, "cascade" = 3-stage cascade + combined score
+        decision_mode: str = "legacy",
+        score_threshold: float = 0.80,
+        saturation_factor: float = 2.0,
+        noise_floor_ratio: float = 0.001,
     ):
         self.sensitivity = sensitivity.lower()
         self.ignore_regions = ignore_regions or []
@@ -38,6 +43,10 @@ class SlideDetector:
         self.w_pixel = w_pixel
         self.w_edge = w_edge
         self.edge_threshold = edge_threshold
+        self.decision_mode = decision_mode.lower()
+        self.score_threshold = score_threshold
+        self.saturation_factor = saturation_factor
+        self.noise_floor_ratio = noise_floor_ratio
 
         # Initialize Haar Cascade face detectors safely (frontal and profile)
         try:
@@ -566,6 +575,11 @@ class SlideDetector:
         """
         Analyzes change using precomputed inputs, avoiding re-calculation of edge filters, grayscale conversion, and hashing.
         """
+        if self.decision_mode == "cascade":
+            return self._analyze_change_cascade(
+                gray_curr, dhash_curr, edge_curr, face_boxes_curr,
+                gray_prev, dhash_prev, edge_prev, sensitive
+            )
         h, w = gray_curr.shape[:2]
         ignore_mask = self._get_ignore_mask(h, w, face_boxes_curr)
         total_valid_pixels = np.sum(ignore_mask)
@@ -665,3 +679,149 @@ class SlideDetector:
         }
 
         return is_significant_change, final_score, details
+
+
+    # ------------------------------------------------------------------
+    # Cascade decision mode (3 stages + combined change-evidence score)
+    # ------------------------------------------------------------------
+    def _grid_edge_change(self, edge_curr, edge_prev, ignore_mask, h, w):
+        """Largest per-cell ratio of newly appeared edge pixels, and whether it exceeds the local threshold."""
+        grid_h = h // self.grid_rows
+        grid_w = w // self.grid_cols
+        max_local = 0.0
+        detected = False
+        for r in range(self.grid_rows):
+            for c in range(self.grid_cols):
+                y0, y1 = r * grid_h, ((r + 1) * grid_h if r < self.grid_rows - 1 else h)
+                x0, x1 = c * grid_w, ((c + 1) * grid_w if c < self.grid_cols - 1 else w)
+                cell_mask = ignore_mask[y0:y1, x0:x1]
+                valid = np.sum(cell_mask)
+                if valid < (grid_h * grid_w * 0.25):
+                    continue
+                d = cv2.subtract(edge_curr[y0:y1, x0:x1], edge_prev[y0:y1, x0:x1])
+                d = cv2.bitwise_and(d, d, mask=cell_mask)
+                ratio = np.sum(d == 255) / valid
+                max_local = max(max_local, ratio)
+                if ratio > self.local_edge_threshold:
+                    detected = True
+        return max_local, detected
+
+    def _localized_ssim_diff(self, gray_curr, gray_prev, ignore_mask):
+        """
+        Localized SSIM difference = 1 - (lowest mean SSIM over the valid grid cells).
+        Computed at reduced size (max 480 px wide) and only inside the un-masked area.
+        """
+        h, w = gray_curr.shape[:2]
+        if w > 480:
+            s = 480.0 / w
+            size = (480, max(1, int(h * s)))
+            g1 = cv2.resize(gray_curr, size, interpolation=cv2.INTER_AREA)
+            g2 = cv2.resize(gray_prev, size, interpolation=cv2.INTER_AREA)
+            m = cv2.resize(ignore_mask, size, interpolation=cv2.INTER_NEAREST)
+        else:
+            g1, g2, m = gray_curr, gray_prev, ignore_mask
+        hh, ww = g1.shape[:2]
+        C1, C2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+        a = g1.astype(np.float32)
+        b = g2.astype(np.float32)
+        k = (11, 11)
+        mu1 = cv2.GaussianBlur(a, k, 1.5)
+        mu2 = cv2.GaussianBlur(b, k, 1.5)
+        s1 = cv2.GaussianBlur(a * a, k, 1.5) - mu1 * mu1
+        s2 = cv2.GaussianBlur(b * b, k, 1.5) - mu2 * mu2
+        s12 = cv2.GaussianBlur(a * b, k, 1.5) - mu1 * mu2
+        ssim_map = ((2 * mu1 * mu2 + C1) * (2 * s12 + C2)) / ((mu1 * mu1 + mu2 * mu2 + C1) * (s1 + s2 + C2) + 1e-10)
+        gh, gw = hh // self.grid_rows, ww // self.grid_cols
+        lowest = 1.0
+        for r in range(self.grid_rows):
+            for c in range(self.grid_cols):
+                y0, y1 = r * gh, ((r + 1) * gh if r < self.grid_rows - 1 else hh)
+                x0, x1 = c * gw, ((c + 1) * gw if c < self.grid_cols - 1 else ww)
+                cm = m[y0:y1, x0:x1]
+                valid = float(np.sum(cm))
+                if valid < (gh * gw * 0.25):
+                    continue
+                cell_mean = float(np.sum(ssim_map[y0:y1, x0:x1] * cm) / valid)
+                lowest = min(lowest, cell_mean)
+        return float(min(1.0, max(0.0, 1.0 - lowest)))
+
+    def _norm(self, value, threshold):
+        """Scale a raw measurement to 0..1; the measurement sitting exactly on its threshold maps to 0.5."""
+        return float(min(1.0, value / (self.saturation_factor * threshold))) if threshold > 0 else 0.0
+
+    def _analyze_change_cascade(
+        self, gray_curr, dhash_curr, edge_curr, face_boxes_curr,
+        gray_prev, dhash_prev, edge_prev, sensitive=False
+    ):
+        """
+        Stage 1  dHash + masked pixel difference, cheapest checks.
+                 reject  : hash_diff < 0.01 and pixel_ratio < 0.0002
+                 accept  : hash_diff > 0.20 and pixel_ratio > 0.20 (whole-slide change, rest skipped)
+        Stage 2  pixel-ratio gate + edge density / grid-localised edge change.
+                 reject  : pixel_ratio <= noise_floor_ratio (0.001)
+                 accept  : pixel_ratio > min_pixel_ratio and (hash trigger or local-edge trigger)
+                 else    : undecided -> Stage 3
+        Stage 3  localized SSIM, then the combined change-evidence score
+                 S = w_ssim*n(ssim) + w_hash*n(hash) + w_pixel*n(pixel) + w_edge*n(edge)
+                 accept  : S >= score_threshold (0.80; x0.8 in sensitive mode)
+        """
+        h, w = gray_curr.shape[:2]
+        ignore_mask = self._get_ignore_mask(h, w, face_boxes_curr)
+        total_valid = np.sum(ignore_mask)
+        if total_valid == 0:
+            return False, 0.0, {"change_level": "None", "stage_exit": 0}
+
+        hash_diff = (dhash_curr - dhash_prev) / 64.0
+        pixel_abs_diff = cv2.absdiff(gray_curr, gray_prev)
+        _, pixel_thresh = cv2.threshold(pixel_abs_diff, self.pixel_diff_threshold, 255, cv2.THRESH_BINARY)
+        masked_pixel_diff = cv2.bitwise_and(pixel_thresh, pixel_thresh, mask=ignore_mask)
+        pixel_ratio = np.sum(masked_pixel_diff == 255) / total_valid
+
+        def pack(accept, level, stage, ssim_d=0.0, edge_ratio=0.0, local=0.0,
+                 hash_trig=False, local_trig=False, score=None):
+            details = {
+                "ssim_diff": ssim_d, "hash_diff": hash_diff, "pixel_change_ratio": pixel_ratio,
+                "edge_change_ratio": edge_ratio, "max_local_edge_change": local,
+                "is_ssim_trigger": ssim_d > self.ssim_threshold, "is_hash_trigger": hash_trig,
+                "is_local_trigger": local_trig, "change_level": level, "stage_exit": stage,
+                "combined_score": score, "pixel_diff_mask": masked_pixel_diff,
+            }
+            return accept, max(ssim_d, hash_diff), details
+
+        # ---- Stage 1 ----
+        if hash_diff < 0.01 and pixel_ratio < 0.0002:
+            return pack(False, "None (Stage 1 reject)", 1)
+        if hash_diff > 0.20 and pixel_ratio > 0.20:
+            ssim_d = self._localized_ssim_diff(gray_curr, gray_prev, ignore_mask)
+            return pack(True, "Level 1 (Large slide change)", 1, ssim_d=ssim_d, hash_trig=True)
+
+        # ---- Stage 2 ----
+        min_pixel = 0.003 if sensitive else self.min_pixel_change_ratio
+        hash_thr = 0.02 if sensitive else self.hash_threshold
+        edge_diff = cv2.subtract(edge_curr, edge_prev)
+        edge_diff = cv2.bitwise_and(edge_diff, edge_diff, mask=ignore_mask)
+        edge_ratio = np.sum(edge_diff == 255) / total_valid
+        max_local, local_trig = self._grid_edge_change(edge_curr, edge_prev, ignore_mask, h, w)
+        hash_trig = hash_diff > hash_thr
+
+        if pixel_ratio <= self.noise_floor_ratio:
+            return pack(False, "None (Stage 2 reject)", 2, edge_ratio=edge_ratio, local=max_local,
+                        hash_trig=hash_trig, local_trig=local_trig)
+        if pixel_ratio > min_pixel and (hash_trig or local_trig):
+            level = "Level 2 (Medium content addition)" if hash_trig else "Level 3 (Small educational addition)"
+            return pack(True, level, 2, edge_ratio=edge_ratio, local=max_local,
+                        hash_trig=hash_trig, local_trig=local_trig)
+
+        # ---- Stage 3 ----
+        ssim_d = self._localized_ssim_diff(gray_curr, gray_prev, ignore_mask)
+        score = (
+            self.w_ssim * self._norm(ssim_d, self.ssim_threshold)
+            + self.w_hash * self._norm(hash_diff, hash_thr)
+            + self.w_pixel * self._norm(pixel_ratio, min_pixel)
+            + self.w_edge * self._norm(max_local, self.local_edge_threshold)
+        )
+        cut = self.score_threshold * (0.8 if sensitive else 1.0)
+        accept = score >= cut
+        level = "Level 3 (Small educational addition)" if accept else "None (Stage 3 reject)"
+        return pack(accept, level, 3, ssim_d=ssim_d, edge_ratio=edge_ratio, local=max_local,
+                    hash_trig=hash_trig, local_trig=local_trig, score=score)
