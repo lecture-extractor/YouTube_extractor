@@ -14,12 +14,15 @@ class JobCreate(BaseModel):
     pdf: bool = Field(True, description="Whether to convert presentation to PDF")
 
 class JobStatus(BaseModel):
+    job_id: Optional[str] = None
+    status: Optional[str] = None
     slides_found: int = 0
     speed: float = 0.0
     eta: str = "--:--:--"
     progress: float = 0.0
     current_step: int = 0
     current_step_name: str = "pending"
+    error_message: Optional[str] = None
 
 class JobDetail(BaseModel):
     job_id: str

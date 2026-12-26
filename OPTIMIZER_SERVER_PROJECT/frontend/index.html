@@ -4,9 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lecture Extractor Dashboard</title>
+    <!-- Google Fonts for Cosmic Theme -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Cosmos Background Image -->
+    <div id="cosmos-bg"></div>
+    
     <div class="container">
         <!-- Header -->
         <header>
@@ -22,11 +29,6 @@
                 <h2>Join a Class & Submit Job</h2>
                 <form id="ingestion-form">
                     
-                    <div class="form-group">
-                        <label for="class-id">Class ID / Room Name</label>
-                        <input type="text" id="class-id" class="input-control" placeholder="e.g. CS101, math-room-4" required>
-                    </div>
-
                     <div class="form-group">
                         <label for="video-url">Video Local Path or YouTube URL</label>
                         <input type="text" id="video-url" class="input-control" placeholder="e.g. input/mock_lecture.mp4 or YouTube URL" required>
@@ -56,7 +58,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" id="btn-submit" class="btn">Start Extraction</button>
+                    <button type="submit" id="btn-submit" class="btn"><span class="rocket">🚀</span> Start Extraction</button>
                 </form>
             </div>
 

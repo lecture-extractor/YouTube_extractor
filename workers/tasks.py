@@ -107,9 +107,16 @@ def run_extraction_task(self, job_id: str, video_path_or_url: str, params: dict)
         # ====================================================
         if YouTubeStreamResolver.is_youtube_url(video_path_or_url):
             logger.info(f"Job {job_id}: Resolving YouTube stream...")
+            def update_task_progress(msg: str):
+                JobManager.update_progress(
+                    job_id,
+                    status="running",
+                    current_step=1,
+                    current_step_name=msg,
+                )
             try:
                 metadata, frame_generator, cleanup_fn = YouTubeStreamResolver.process_youtube_video(
-                    video_path_or_url, interval=params.get("interval")
+                    video_path_or_url, interval=params.get("interval"), progress_callback=update_task_progress
                 )
             except YouTubeExtractionError as exc:
                 # Permanent errors that should NOT be retried

@@ -128,12 +128,15 @@ class JobManager:
         if not data:
             return None
         return {
+            "job_id": job_id,
+            "status": data.get("status", "pending"),
             "slides_found": int(data.get("slides_found", 0)),
             "speed": float(data.get("speed", 0.0)),
             "eta": data.get("eta", "--:--:--"),
             "progress": float(data.get("progress", 0.0)),
             "current_step": int(data.get("current_step", 0)),
             "current_step_name": data.get("current_step_name", "pending"),
+            "error_message": data.get("error_message"),
         }
 
     def list_jobs(self) -> List[dict]:

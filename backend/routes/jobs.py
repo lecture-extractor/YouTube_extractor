@@ -59,6 +59,12 @@ def list_jobs():
     return _job_manager.list_jobs()
 
 
+@router.get("/queue/status")
+def get_queue_status():
+    """Returns a summary of the Celery worker queue health."""
+    return _queue_monitor.get_queue_summary()
+
+
 @router.get("/{job_id}", response_model=JobDetail)
 def get_job(job_id: str):
     """Retrieve detailed job information."""
@@ -190,11 +196,3 @@ def delete_job(job_id: str):
     raise HTTPException(status_code=500, detail="Failed to delete job")
 
 
-# ==========================================
-# QUEUE MONITORING ENDPOINT
-# ==========================================
-
-@router.get("/queue/status")
-def get_queue_status():
-    """Returns a summary of the Celery worker queue health."""
-    return _queue_monitor.get_queue_summary()

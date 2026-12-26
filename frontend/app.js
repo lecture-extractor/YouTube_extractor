@@ -1,11 +1,15 @@
-const API_BASE = "/api";
-const WS_BASE = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api`;
+const API_BASE = "http://localhost:8000";
 
-let pollingInterval = null;
+let activeWebSocket = null;
 let activeJobId = null;
-let wsConnection = null;
+let currentClassId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
+    // Generate a unique session ID for this browser tab instance
+    if (!currentClassId) {
+        currentClassId = crypto.randomUUID();
+    }
+
     // Initial fetch of job history
     fetchJobHistory();
 
@@ -19,7 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // Fetch and Render Job History
 async function fetchJobHistory() {
     try {
-        const response = await fetch(`${API_BASE}/jobs`);
+        const url = currentClassId ? `${API_BASE}/jobs?class_id=${currentClassId}` : `${API_BASE}/jobs`;
+        const response = await fetch(url);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -98,17 +103,21 @@ function renderHistoryTable(jobs) {
 async function handleFormSubmit(event) {
     event.preventDefault();
 
+    // Use the auto-generated session ID
+    const classId = currentClassId;
+
     const videoUrl = document.getElementById("video-url").value.trim();
-    const intervalInput = document.getElementById("interval").value;
-    const sensitivity = document.getElementById("sensitivity").value;
-    const ignoreBottom = parseFloat(document.getElementById("ignore-bottom").value);
-    const ignoreTop = parseFloat(document.getElementById("ignore-top").value);
+    const intervalInput = null;
+    const sensitivity = "medium";
+    const ignoreBottom = 0.08;
+    const ignoreTop = 0.0;
     const persistence = parseInt(document.getElementById("persistence").value);
     const ocr = document.getElementById("ocr").checked;
     const ppt = document.getElementById("ppt").checked;
     const pdf = document.getElementById("pdf").checked;
 
     const payload = {
+        class_id: classId,
         video_path_or_url: videoUrl,
         interval: intervalInput ? parseFloat(intervalInput) : null,
         sensitivity: sensitivity,
@@ -123,7 +132,27 @@ async function handleFormSubmit(event) {
 
     const btnSubmit = document.getElementById("btn-submit");
     btnSubmit.disabled = true;
-    btnSubmit.innerHTML = `<span class="loading-spinner"></span> Launching Job...`;
+    btnSubmit.classList.add("launching");
+    btnSubmit.innerHTML = `<span class="rocket">🚀</span> Launching...`;
+
+    // Trigger Cosmos Background Zoom
+    const cosmosBg = document.getElementById("cosmos-bg");
+    if (cosmosBg) {
+        cosmosBg.classList.add("zoomed");
+    }
+
+    // Spawn Flying Rocket
+    const flyingRocket = document.createElement("div");
+    flyingRocket.className = "flying-rocket";
+    flyingRocket.innerText = "🚀";
+    document.body.appendChild(flyingRocket);
+    
+    // Clean up flying rocket after animation completes
+    setTimeout(() => {
+        if (flyingRocket.parentNode) {
+            flyingRocket.parentNode.removeChild(flyingRocket);
+        }
+    }, 3500);
 
     try {
         const response = await fetch(`${API_BASE}/jobs`, {
@@ -146,19 +175,29 @@ async function handleFormSubmit(event) {
         console.error("Job submission failed:", error);
         alert(`Failed to start job: ${error.message}`);
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `Start Extraction`;
+        btnSubmit.classList.remove("launching");
+        btnSubmit.innerHTML = `<span class="rocket">🚀</span> Start Extraction`;
+        
+        // Reset Cosmos Background Zoom
+        const cosmosBg = document.getElementById("cosmos-bg");
+        if (cosmosBg) {
+            cosmosBg.classList.remove("zoomed");
+        }
     }
 }
 
-// Start tracking a running job
+// Start tracking a running job using WebSockets
+let pollInterval = null;
+
+// Start tracking a running job using WebSockets + REST Polling fallback
 function startTrackingJob(jobId) {
-    if (pollingInterval) {
-        clearInterval(pollingInterval);
-        pollingInterval = null;
+    if (activeWebSocket) {
+        activeWebSocket.close();
+        activeWebSocket = null;
     }
-    if (wsConnection) {
-        wsConnection.close();
-        wsConnection = null;
+    if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
     }
 
     activeJobId = jobId;
@@ -170,151 +209,142 @@ function startTrackingJob(jobId) {
     document.getElementById("active-job-id").innerText = `JOB ID: ${jobId}`;
     updateTrackerUI(0.0, "pending", 0, "--:--:--", "Initializing worker task...");
 
-    // 1. Try WebSocket
-    wsConnection = new WebSocket(`${WS_BASE}/jobs/${jobId}/ws`);
-    
-    wsConnection.onmessage = async (event) => {
-        try {
-            const status = JSON.parse(event.data);
-            handleJobUpdate(jobId, status);
-        } catch (err) {
-            console.error("Error parsing WS message:", err);
-        }
-    };
-    
-    wsConnection.onerror = (error) => {
-        console.error("WebSocket error:", error);
-    };
-    
-    wsConnection.onclose = () => {
-        console.log("WebSocket connection closed.");
-        // If it closes and we haven't hit a terminal state, fallback to polling
-        if (activeJobId === jobId && !pollingInterval) {
-            console.log("Falling back to HTTP polling...");
-            pollingInterval = setInterval(() => pollJobStatus(jobId), 3000);
-        }
-    };
-}
-
-async function handleJobUpdate(jobId, status) {
-    let mainStatus = status.status;
-    let errorMessage = status.error_message;
-
-    // The first WS payload might lack the global 'status' and 'error_message'
-    if (!mainStatus) {
-        try {
-            const jobResponse = await fetch(`${API_BASE}/jobs/${jobId}`);
-            if (jobResponse.ok) {
-                const jobDetail = await jobResponse.json();
-                mainStatus = jobDetail.status;
-                errorMessage = jobDetail.error_message;
-            }
-        } catch (e) {}
-    }
-    
-    mainStatus = mainStatus || "running";
-    
-    let speedEtaText = "--:--:--";
-    if (status.current_step === 1 && parseFloat(status.speed) > 0) {
-        speedEtaText = `${status.eta} / ${status.speed} fps`;
-    } else if (parseInt(status.current_step) > 1) {
-        speedEtaText = "N/A";
-    }
-
-    let displayMessage = "";
-    let displayStage = status.current_step_name || "pending";
-    
-    if (mainStatus === "pending") {
-        displayStage = "QUEUED";
-        displayMessage = "Waiting for worker allocation...";
-    } else if (errorMessage) {
-        displayMessage = `Error: ${errorMessage}`;
-    } else {
-        let stepText = status.current_step > 0 ? `Step ${status.current_step}/4:` : "Initializing:";
-        displayMessage = `${stepText} ${status.current_step_name}`;
-    }
-
-    updateTrackerUI(
-        parseFloat(status.progress) || 0,
-        displayStage,
-        parseInt(status.slides_found) || 0,
-        speedEtaText,
-        displayMessage
-    );
-
-    // Terminal states
-    if (["completed", "failed", "cancelled"].includes(mainStatus)) {
-        if (wsConnection) {
-            wsConnection.onclose = null; // Prevent fallback polling
-            wsConnection.close();
-            wsConnection = null;
-        }
-        if (pollingInterval) {
-            clearInterval(pollingInterval);
-            pollingInterval = null;
-        }
-        activeJobId = null;
-
-        if (mainStatus === "completed") {
-            document.getElementById("active-stage").innerHTML = `Completed Successfully!`;
-            document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
-        } else if (mainStatus === "failed") {
-            document.getElementById("active-stage").innerHTML = `Job Failed`;
-            let displayMsg = errorMessage || "An unexpected error occurred during extraction.";
-            
-            // Map application-level error codes
-            if (displayMsg.includes("[AUTH_REQUIRED]")) {
-                displayMsg = "<strong>Authentication Required:</strong> This YouTube video requires authenticated access. Configure valid YouTube authentication for the extractor and retry.";
-            } else if (displayMsg.includes("[AUTH_EXPIRED]")) {
-                displayMsg = "<strong>Authentication Expired:</strong> The configured YouTube authentication is no longer valid. Refresh the authentication and retry.";
-            } else if (displayMsg.includes("[AGE_RESTRICTED]")) {
-                displayMsg = "<strong>Age Restricted:</strong> This video is age-restricted. Please supply a valid authentication cookie.";
-            } else if (displayMsg.includes("[VIDEO_UNAVAILABLE]")) {
-                displayMsg = "<strong>Unavailable:</strong> This YouTube video is unavailable or has been removed.";
-            } else if (displayMsg.includes("[VIDEO_PRIVATE]")) {
-                displayMsg = "<strong>Private Video:</strong> This YouTube video is private and cannot be processed.";
-            } else if (displayMsg.includes("[GEO_RESTRICTED]")) {
-                displayMsg = "<strong>Geo-Restricted:</strong> This video is not available in the server's region.";
-            } else if (displayMsg.includes("[MEMBERS_ONLY]")) {
-                displayMsg = "<strong>Members Only:</strong> This is a members-only video. Appropriate authentication is required.";
-            } else if (displayMsg.includes("[RATE_LIMITED]")) {
-                displayMsg = "<strong>Rate Limited:</strong> YouTube rate limit exceeded. Please try again later.";
-            } else if (displayMsg.includes("[BOT_VERIFICATION]")) {
-                displayMsg = "<strong>Bot Verification:</strong> YouTube blocked access requiring CAPTCHA/bot verification.";
-            }
-            
-            document.getElementById("active-message").innerHTML = displayMsg;
-        } else {
-            document.getElementById("active-stage").innerHTML = `Job Cancelled`;
-            document.getElementById("active-message").innerHTML = "Task cancelled by user request.";
-        }
-
-        // Re-enable form
-        const btnSubmit = document.getElementById("btn-submit");
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `Start Extraction`;
-        document.getElementById("ingestion-form").reset();
-        
-        // Refresh job history automatically
-        fetchJobHistory();
-    }
-}
-
-// Poll job status from API (Fallback mechanism)
-async function pollJobStatus(jobId) {
-    if (activeJobId !== jobId) return;
-    
+    // Connect WebSocket
+    const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${wsProtocol}//localhost:8000/jobs/${jobId}/ws`;
     try {
-        const response = await fetch(`${API_BASE}/jobs/${jobId}/status`);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch status: ${response.status}`);
+        activeWebSocket = new WebSocket(wsUrl);
+
+        activeWebSocket.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.job_id && data.job_id !== activeJobId) return;
+                handleWebSocketMessage(data);
+            } catch (e) {
+                console.error("Error parsing WS message", e);
+            }
+        };
+
+        activeWebSocket.onclose = function() {
+            console.log("WebSocket connection closed.");
+        };
+    } catch (e) {
+        console.warn("WebSocket initialization failed, relying on REST polling:", e);
+    }
+
+    // Poll status via REST fallback every 2 seconds
+    const pollStatus = async () => {
+        try {
+            const res = await fetch(`${API_BASE}/jobs/${jobId}/status`);
+            if (res.ok) {
+                const status = await res.json();
+                handleWebSocketMessage(status);
+            }
+        } catch (e) {
+            console.error("Poll status error:", e);
         }
-        const status = await response.json();
+    };
+    pollStatus();
+    pollInterval = setInterval(pollStatus, 2000);
+}
+
+// Handle incoming websocket data or polling updates
+function handleWebSocketMessage(status) {
+    try {
+        // Ensure data types
+        status.progress = parseFloat(status.progress) || 0.0;
+        status.current_step = parseInt(status.current_step) || 0;
+        status.slides_found = parseInt(status.slides_found) || 0;
+        status.speed = parseFloat(status.speed) || 0.0;
         
-        // Feed into the unified update handler
-        handleJobUpdate(jobId, status);
+        const mainStatus = status.status || "running";
+        
+        let speedEtaText = "--:--:--";
+        if (status.current_step === 1 && status.speed > 0) {
+            speedEtaText = `${status.eta} / ${status.speed} fps`;
+        } else if (status.current_step > 1) {
+            speedEtaText = "N/A";
+        }
+
+        updateTrackerUI(
+            status.progress,
+            status.current_step_name,
+            status.slides_found,
+            speedEtaText,
+            status.error_message ? `Error: ${status.error_message}` : `Step ${status.current_step}/4: ${status.current_step_name}`
+        );
+
+        // Terminal states
+        if (["completed", "failed", "cancelled"].includes(mainStatus)) {
+            if (activeWebSocket) {
+                activeWebSocket.close();
+                activeWebSocket = null;
+            }
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
+            fetchJobHistory();
+        }
+    } catch (e) {
+        console.error("Error handling status update:", e);
+    }
+}
+            activeJobId = null;
+
+            if (mainStatus === "completed") {
+                document.getElementById("active-stage").innerHTML = `Completed Successfully!`;
+                document.getElementById("active-message").innerHTML = `All R2 output links generated. You can now download files from the history list below.`;
+            } else if (mainStatus === "failed") {
+                document.getElementById("active-stage").innerHTML = `Job Failed`;
+                let displayMsg = status.error_message || "An unexpected error occurred during extraction.";
+                
+                // Map application-level error codes
+                if (displayMsg.includes("[AUTH_REQUIRED]")) {
+                    displayMsg = "<strong>Authentication Required:</strong> This YouTube video requires authenticated access. Configure valid YouTube authentication for the extractor and retry.";
+                } else if (displayMsg.includes("[AUTH_EXPIRED]")) {
+                    displayMsg = "<strong>Authentication Expired:</strong> The configured YouTube authentication is no longer valid. Refresh the authentication and retry.";
+                } else if (displayMsg.includes("[AGE_RESTRICTED]")) {
+                    displayMsg = "<strong>Age Restricted:</strong> This video is age-restricted. Please supply a valid authentication cookie.";
+                } else if (displayMsg.includes("[VIDEO_UNAVAILABLE]")) {
+                    displayMsg = "<strong>Unavailable:</strong> This YouTube video is unavailable or has been removed.";
+                } else if (displayMsg.includes("[VIDEO_PRIVATE]")) {
+                    displayMsg = "<strong>Private Video:</strong> This YouTube video is private and cannot be processed.";
+                } else if (displayMsg.includes("[GEO_RESTRICTED]")) {
+                    displayMsg = "<strong>Geo-Restricted:</strong> This video is not available in the server's region.";
+                } else if (displayMsg.includes("[MEMBERS_ONLY]")) {
+                    displayMsg = "<strong>Members Only:</strong> This is a members-only video. Appropriate authentication is required.";
+                } else if (displayMsg.includes("[RATE_LIMITED]")) {
+                    displayMsg = "<strong>Rate Limited:</strong> YouTube rate limit exceeded. Please try again later.";
+                } else if (displayMsg.includes("[BOT_VERIFICATION]")) {
+                    displayMsg = "<strong>Bot Verification:</strong> YouTube blocked access requiring CAPTCHA/bot verification.";
+                }
+                
+                document.getElementById("active-message").innerHTML = displayMsg;
+            } else {
+                document.getElementById("active-stage").innerHTML = `Job Cancelled`;
+                document.getElementById("active-message").innerHTML = "Task cancelled by user request.";
+            }
+
+            // Re-enable form
+            const btnSubmit = document.getElementById("btn-submit");
+            btnSubmit.disabled = false;
+            btnSubmit.classList.remove("launching");
+            btnSubmit.innerHTML = `<span class="rocket">🚀</span> Start Extraction`;
+            document.getElementById("ingestion-form").reset();
+            
+            // Reset Cosmos Background Zoom
+            const cosmosBg = document.getElementById("cosmos-bg");
+            if (cosmosBg) {
+                cosmosBg.classList.remove("zoomed");
+            }
+
+            // Refresh history list
+            fetchJobHistory();
+        }
+
     } catch (error) {
-        console.error("Polling error:", error);
+        console.error("Error processing job status message:", error);
     }
 }
 
@@ -348,8 +378,10 @@ async function handleDeleteJob(jobId) {
 
         // If we cancelled the currently tracked job, stop polling
         if (isCancel) {
-            clearInterval(pollingInterval);
-            pollingInterval = null;
+            if (activeWebSocket) {
+                activeWebSocket.close();
+                activeWebSocket = null;
+            }
             activeJobId = null;
             
             document.getElementById("tracker-idle").style.display = "block";
@@ -357,7 +389,14 @@ async function handleDeleteJob(jobId) {
             
             const btnSubmit = document.getElementById("btn-submit");
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `Start Extraction`;
+            btnSubmit.classList.remove("launching");
+            btnSubmit.innerHTML = `<span class="rocket">🚀</span> Start Extraction`;
+            
+            // Reset Cosmos Background Zoom
+            const cosmosBg = document.getElementById("cosmos-bg");
+            if (cosmosBg) {
+                cosmosBg.classList.remove("zoomed");
+            }
         }
 
         fetchJobHistory();

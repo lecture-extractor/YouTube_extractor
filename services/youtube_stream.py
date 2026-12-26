@@ -4,7 +4,9 @@ import logging
 import subprocess
 import tempfile
 import shutil
+import threading
 from typing import Tuple, Generator, Callable, Optional
+import cv2
 import yt_dlp
 import numpy as np
 from services.frame_extractor import VideoMetadata
@@ -12,7 +14,6 @@ from services.frame_extractor import VideoMetadata
 logger = logging.getLogger("youtube_stream")
 if not logger.handlers:
     logger.setLevel(logging.INFO)
-    import os
     os.makedirs("logs", exist_ok=True)
     file_handler = logging.FileHandler(os.path.join("logs", "youtube_stream.log"), mode="w", encoding="utf-8")
     formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -50,122 +51,171 @@ class YouTubeStreamResolver:
     def get_video_metadata(youtube_url: str) -> dict:
         """
         Extracts video metadata including title, duration, dimensions, stream URL, etc.
-        Without downloading the full video.
+        Tries multiple player clients and cookie fallbacks (with cookies -> without cookies).
         """
         if not YouTubeStreamResolver.is_youtube_url(youtube_url):
             raise ValueError("Invalid YouTube URL. Please check the address and try again.")
 
         logger.info(f"Extracting YouTube metadata for: {youtube_url}")
-        
-        ydl_opts = {
-            'format': 'best[height<=480][ext=mp4]/bestvideo[height<=480]+bestaudio/best[ext=mp4]/best',
-            'quiet': True,
-            'no_warnings': True,
-            'noplaylist': True,
-            'skip_download': True,
-            'extractor_args': {
-                'youtube': {'player_client': ['default']},
-                'youtubepot-bgutilhttp': {'base_url': ['http://pot_provider:4416']}
-            }
-        }
-        
+
         cookie_file = os.environ.get("YOUTUBE_COOKIES_FILE")
-        
-        # We must use a unique temporary directory because the mounted cookie file is read-only,
-        # and yt-dlp requires write access to the cookie file to update it.
-        # We use a temporary directory so we can safely clean it up after extraction.
-        temp_dir = None
-        
-        if cookie_file and os.path.exists(cookie_file):
-            logger.info("Using YOUTUBE_COOKIES_FILE for authentication")
-            temp_dir = tempfile.mkdtemp(prefix="ytextract_")
-            temp_cookie_path = os.path.join(temp_dir, "youtube_cookies.txt")
-            shutil.copy2(cookie_file, temp_cookie_path)
-            ydl_opts["cookiefile"] = temp_cookie_path
-        
-        try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(youtube_url, download=False)
-                
-                video_id = info.get('id') or YouTubeStreamResolver.extract_video_id(youtube_url)
-                title = info.get('title', 'YouTube Video')
-                duration = info.get('duration', 0.0)
-                thumbnail = info.get('thumbnail', '')
-                stream_url = info.get('url')
-                
-                width = info.get('width')
-                height = info.get('height')
-                fps = info.get('fps')
-                
-                if not width or not height:
-                    width = 854
-                    height = 480
-                if fps is None or fps <= 0:
-                    fps = 30.0
-                    
-                if not stream_url:
-                    raise YouTubeExtractionError("EXTRACTION_FAILED", "Could not extract direct stream URL.")
-                
-                duration_seconds = float(duration) if duration is not None else 0.0
-                
-                return {
-                    'video_id': video_id,
-                    'title': title,
-                    'duration': duration_seconds,
-                    'thumbnail': thumbnail,
-                    'stream_url': stream_url,
-                    'width': int(width),
-                    'height': int(height),
-                    'fps': float(fps),
-                    'mode': "FFmpeg Stream Processing"
-                }
-        except YouTubeExtractionError:
-            raise
-        except yt_dlp.utils.DownloadError as e:
-            err_msg = str(e)
-            # Do NOT log the full exception if it contains cookie paths or secrets
-            clean_msg = err_msg.split(";")[-1] if ";" in err_msg else err_msg
-            logger.error(f"DownloadError extracting YouTube metadata for {youtube_url}: {clean_msg}")
-            
-            err_lower = err_msg.lower()
-            if "private video" in err_lower:
-                raise YouTubeExtractionError("VIDEO_PRIVATE", "This YouTube video is private.") from e
-            elif "bot verification" in err_lower or "captcha" in err_lower or "not a bot" in err_lower:
-                raise YouTubeExtractionError("BOT_VERIFICATION", "YouTube blocked access requiring bot verification.") from e
-            elif "confirm your age" in err_lower or "age-gated" in err_lower or "sign in" in err_lower or "login required" in err_lower:
-                if cookie_file and os.path.exists(cookie_file):
-                    raise YouTubeExtractionError("AUTH_EXPIRED", "The configured YouTube authentication is no longer valid or lacks access.") from e
-                else:
-                    raise YouTubeExtractionError("AUTH_REQUIRED", "This YouTube video requires authenticated access. Configure valid YouTube authentication.") from e
-            elif "unavailable" in err_lower or "not available" in err_lower or "removed" in err_lower or "does not exist" in err_lower:
-                raise YouTubeExtractionError("VIDEO_UNAVAILABLE", "This YouTube video is unavailable or has been removed.") from e
-            elif "geo-restricted" in err_lower or "not available in your country" in err_lower:
-                raise YouTubeExtractionError("GEO_RESTRICTED", "This video is geo-restricted.") from e
-            elif "members-only" in err_lower:
-                raise YouTubeExtractionError("MEMBERS_ONLY", "This is a members-only video.") from e
-            elif "429" in err_lower or "rate limit" in err_lower:
-                raise YouTubeExtractionError("RATE_LIMITED", "YouTube rate limit exceeded.") from e
-            elif "403" in err_lower or "forbidden" in err_lower:
-                raise YouTubeExtractionError("HTTP_403", "YouTube returned HTTP 403 Forbidden.") from e
+        has_cookie_file = cookie_file and os.path.exists(cookie_file)
+
+        # Order of attempts: with cookies first (if exists), then without cookies
+        cookie_strategies = [True, False] if has_cookie_file else [False]
+
+        # Player client configurations to try in sequence (android/mweb first for datacenter IPs)
+        player_clients = [
+            ['android'],
+            ['mweb'],
+            ['ios'],
+            ['tv_embedded'],
+            ['default']
+        ]
+
+        last_error = None
+        last_error_code = "EXTRACTION_FAILED"
+
+        for use_cookies in cookie_strategies:
+            temp_dir = None
+            temp_cookie_path = None
+            if use_cookies:
+                logger.info("Attempting extraction WITH configured cookies")
+                temp_dir = tempfile.mkdtemp(prefix="ytextract_")
+                temp_cookie_path = os.path.join(temp_dir, "youtube_cookies.txt")
+                shutil.copy2(cookie_file, temp_cookie_path)
             else:
-                raise YouTubeExtractionError("EXTRACTION_FAILED", f"Extraction failed: {clean_msg}") from e
-        except Exception as e:
-            logger.error(f"Unexpected error extracting YouTube metadata: {str(e)}", exc_info=True)
-            raise YouTubeExtractionError("EXTRACTION_FAILED", f"Unexpected extraction error: {str(e)}") from e
-        finally:
-            # Clean up the temporary cookie file directory to ensure secure isolation
-            if temp_dir and os.path.exists(temp_dir):
+                if has_cookie_file:
+                    logger.info("Attempting extraction WITHOUT cookies as fallback")
+                else:
+                    logger.info("Attempting extraction WITHOUT cookies (no cookie file configured)")
+
+            for client_cfg in player_clients:
+                ydl_opts = {
+                    'format': 'best[height<=480][ext=mp4]/bestvideo[height<=480]+bestaudio/best[ext=mp4]/best',
+                    'quiet': True,
+                    'no_warnings': True,
+                    'noplaylist': True,
+                    'skip_download': True,
+                    'extractor_args': {
+                        'youtube': {'player_client': client_cfg},
+                        'youtubepot-bgutilhttp': {'base_url': ['http://pot_provider:4416']}
+                    }
+                }
+                if temp_cookie_path:
+                    ydl_opts["cookiefile"] = temp_cookie_path
+
                 try:
-                    shutil.rmtree(temp_dir)
+                    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                        info = ydl.extract_info(youtube_url, download=False)
+                        
+                        video_id = info.get('id') or YouTubeStreamResolver.extract_video_id(youtube_url)
+                        title = info.get('title', 'YouTube Video')
+                        duration = info.get('duration', 0.0)
+                        thumbnail = info.get('thumbnail', '')
+                        stream_url = info.get('url')
+                        
+                        width = info.get('width')
+                        height = info.get('height')
+                        fps = info.get('fps')
+                        
+                        if not width or not height:
+                            width = 854
+                            height = 480
+                        if fps is None or fps <= 0:
+                            fps = 30.0
+                            
+                        if not stream_url:
+                            # Format url missing, continue trying next client
+                            continue
+                        
+                        duration_seconds = float(duration) if duration is not None else 0.0
+                        logger.info(f"Successfully extracted metadata using client={client_cfg} cookies={use_cookies}")
+                        
+                        return {
+                            'video_id': video_id,
+                            'title': title,
+                            'duration': duration_seconds,
+                            'thumbnail': thumbnail,
+                            'stream_url': stream_url,
+                            'width': int(width),
+                            'height': int(height),
+                            'fps': float(fps),
+                            'http_headers': info.get('http_headers', {}),
+                            'used_cookies': use_cookies,
+                            'used_client': client_cfg[0] if client_cfg else 'android',
+                            'mode': "FFmpeg Stream Processing"
+                        }
+                except yt_dlp.utils.DownloadError as e:
+                    err_msg = str(e)
+                    clean_msg = err_msg.split(";")[-1] if ";" in err_msg else err_msg
+                    logger.warning(f"yt-dlp attempt failed (client={client_cfg}, cookies={use_cookies}): {clean_msg}")
+                    
+                    err_lower = err_msg.lower()
+                    if "private video" in err_lower:
+                        last_error_code = "VIDEO_PRIVATE"
+                        last_error = "This YouTube video is private."
+                        break # Private video won't work with other clients without auth
+                    elif "bot verification" in err_lower or "captcha" in err_lower or "not a bot" in err_lower:
+                        last_error_code = "BOT_VERIFICATION"
+                        last_error = "YouTube blocked access requiring bot verification."
+                    elif "confirm your age" in err_lower or "age-gated" in err_lower or "sign in" in err_lower or "login required" in err_lower:
+                        last_error_code = "AUTH_REQUIRED"
+                        last_error = "This YouTube video requires authenticated access. Update youtube_cookies.txt with valid YouTube cookies."
+                        if use_cookies:
+                            break # Go to next cookie strategy (without cookies or vice versa)
+                    elif "unavailable" in err_lower or "not available" in err_lower or "removed" in err_lower or "does not exist" in err_lower:
+                        last_error_code = "VIDEO_UNAVAILABLE"
+                        last_error = "This YouTube video is unavailable or has been removed."
+                    elif "geo-restricted" in err_lower or "not available in your country" in err_lower:
+                        last_error_code = "GEO_RESTRICTED"
+                        last_error = "This video is geo-restricted."
+                        break
+                    elif "members-only" in err_lower:
+                        last_error_code = "MEMBERS_ONLY"
+                        last_error = "This is a members-only video."
+                        break
+                    elif "429" in err_lower or "rate limit" in err_lower:
+                        last_error_code = "RATE_LIMITED"
+                        last_error = "YouTube rate limit exceeded."
+                    elif "403" in err_lower or "forbidden" in err_lower:
+                        last_error_code = "HTTP_403"
+                        last_error = "YouTube returned HTTP 403 Forbidden."
+                    else:
+                        last_error_code = "EXTRACTION_FAILED"
+                        last_error = f"Extraction failed: {clean_msg}"
                 except Exception as e:
-                    logger.warning(f"Failed to cleanup temporary cookie directory {temp_dir}: {e}")
+                    logger.warning(f"Unexpected error in attempt (client={client_cfg}, cookies={use_cookies}): {e}")
+                    last_error = str(e)
+                finally:
+                    if temp_dir and os.path.exists(temp_dir):
+                        try:
+                            shutil.rmtree(temp_dir)
+                        except Exception as e:
+                            logger.warning(f"Failed to cleanup temp dir {temp_dir}: {e}")
+
+        # If all attempts fail, raise custom exception with best error code
+        raise YouTubeExtractionError(
+            last_error_code,
+            last_error or "Could not extract video stream from YouTube across all client configurations and cookie options."
+        )
 
     @staticmethod
-    def ffmpeg_stream_processor(stream_url: str, width: int, height: int, fps: float, extraction_interval: float) -> Generator[Tuple[int, float, np.ndarray], None, None]:
+    def ffmpeg_stream_processor(
+        stream_url: str,
+        width: int,
+        height: int,
+        fps: float,
+        extraction_interval: float,
+        original_url: str = "",
+        used_cookies: bool = True,
+        used_client: str = "android"
+    ) -> Generator[Tuple[int, float, np.ndarray], None, None]:
         """
-        Decodes video stream using FFmpeg and yields frames at specified intervals via standard output pipe.
+        Decodes video stream using FFmpeg. If original_url is provided, pipes yt-dlp output to FFmpeg
+        to ensure robust handling of YouTube chunking, cookies, and signatures.
         """
-        logger.info(f"Initializing FFmpeg stream processor for {stream_url}")
+        logger.info(f"Initializing FFmpeg stream processor for {original_url or stream_url}")
         
         try:
             subprocess.run(["ffmpeg", "-version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
@@ -180,19 +230,55 @@ class YouTubeStreamResolver:
         frame_step = max(1, int(round(fps * extraction_interval)))
         frame_size = width * height * 3
         
-        cmd = [
-            'ffmpeg',
-            '-y',
-            '-loglevel', 'error',
-            '-i', stream_url,
-            '-s', f"{width}x{height}",
-            '-f', 'image2pipe',
-            '-pix_fmt', 'bgr24',
-            '-vcodec', 'rawvideo',
-            '-'
-        ]
+        cookie_file = os.environ.get("YOUTUBE_COOKIES_FILE")
         
-        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=10**8)
+        if original_url and YouTubeStreamResolver.is_youtube_url(original_url):
+            client_arg = "android,mweb,default"
+            ydl_cmd = [
+                'python3', '-m', 'yt_dlp',
+                '--ignore-config',
+                '--no-warnings',
+                '--extractor-args', f"youtube:player_client={client_arg}",
+                '-f', 'best[height<=480][ext=mp4]/bestvideo[height<=480]+bestaudio/best',
+                '-q', '-o', '-'
+            ]
+            if used_cookies and cookie_file and os.path.exists(cookie_file):
+                ydl_cmd.extend(['--cookies', cookie_file])
+            ydl_cmd.append(original_url)
+            
+            ffmpeg_cmd = [
+                'ffmpeg', '-y', '-loglevel', 'error',
+                '-i', 'pipe:0',
+                '-s', f"{width}x{height}",
+                '-f', 'image2pipe',
+                '-pix_fmt', 'bgr24',
+                '-vcodec', 'rawvideo',
+                '-'
+            ]
+            
+            p1 = subprocess.Popen(ydl_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            process = subprocess.Popen(ffmpeg_cmd, stdin=p1.stdout, stdout=subprocess.PIPE, bufsize=10**8)
+            p1.stdout.close()
+            
+            def log_yt_dlp_stderr(pipe):
+                for line in iter(pipe.readline, b''):
+                    msg = line.decode('utf-8', errors='ignore').strip()
+                    if msg:
+                        logger.warning(f"yt-dlp stream pipe stderr: {msg}")
+            threading.Thread(target=log_yt_dlp_stderr, args=(p1.stderr,), daemon=True).start()
+        else:
+            cmd = [
+                'ffmpeg',
+                '-y',
+                '-loglevel', 'error',
+                '-i', stream_url,
+                '-s', f"{width}x{height}",
+                '-f', 'image2pipe',
+                '-pix_fmt', 'bgr24',
+                '-vcodec', 'rawvideo',
+                '-'
+            ]
+            process = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=10**8)
         
         frame_idx = 0
         try:
@@ -223,25 +309,65 @@ class YouTubeStreamResolver:
             logger.info("FFmpeg stream processor terminated.")
 
     @staticmethod
-    def process_youtube_video(youtube_url: str, interval: Optional[float] = None) -> Tuple[VideoMetadata, Generator[Tuple[int, float, np.ndarray], None, None], Callable[[], None]]:
+    def download_and_extract_frames(
+        youtube_url: str,
+        interval: Optional[float] = None,
+        progress_callback: Optional[Callable[[str], None]] = None
+    ) -> Tuple[VideoMetadata, Generator[Tuple[int, float, np.ndarray], None, None], Callable[[], None]]:
         """
-        Orchestrates YouTube processing: always uses FFmpeg stream pipe for streaming-first performance.
+        Downloads low-res mp4 to tempdir via yt-dlp and yields frames via OpenCV VideoCapture.
+        Bulletproof strategy for cloud hosts (Streamlit Cloud, Colab, etc).
         """
-        meta_dict = YouTubeStreamResolver.get_video_metadata(youtube_url)
-        duration = meta_dict['duration']
-        stream_url = meta_dict['stream_url']
-        width = meta_dict['width']
-        height = meta_dict['height']
-        fps = meta_dict['fps']
-        title = meta_dict.get('title', 'YouTube Video')
+        temp_dir = tempfile.mkdtemp(prefix="yt_lecture_")
+        video_path = os.path.join(temp_dir, "lecture.mp4")
         
-        # Calculate adaptive interval if None
-        if duration is None:
-            duration = 0.0
-        if fps is None or fps <= 0:
-            fps = 30.0
+        cookie_file = os.environ.get("YOUTUBE_COOKIES_FILE")
+        
+        def ytdl_progress_hook(d):
+            if d.get("status") == "downloading":
+                percent = d.get("_percent_str", "").strip()
+                speed = d.get("_speed_str", "").strip()
+                eta = d.get("_eta_str", "").strip()
+                msg = f"Downloading video: {percent} (Speed: {speed}, ETA: {eta})"
+                if progress_callback:
+                    progress_callback(msg)
+                logger.info(msg)
+            elif d.get("status") == "finished":
+                msg = "Video download finished. Extracting frames..."
+                if progress_callback:
+                    progress_callback(msg)
+                logger.info(msg)
 
-        if interval is None:
+        ydl_opts = {
+            'format': 'bestvideo[height<=360][ext=mp4]/bestvideo[height<=360]/best[height<=360]/worstvideo[ext=mp4]/worst[ext=mp4]/worst',
+            'outtmpl': video_path,
+            'quiet': True,
+            'no_warnings': True,
+            'progress_hooks': [ytdl_progress_hook],
+            'extractor_args': {
+                'youtube': {'player_client': ['android', 'mweb', 'ios', 'default']}
+            }
+        }
+        if cookie_file and os.path.exists(cookie_file):
+            ydl_opts['cookiefile'] = cookie_file
+
+        logger.info(f"Downloading YouTube video to {video_path}...")
+        if progress_callback:
+            progress_callback("Connecting to YouTube and resolving video format...")
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(youtube_url, download=True)
+            title = info.get('title', 'YouTube Video')
+            duration = info.get('duration', 0.0) or 0.0
+            fps = info.get('fps', 30.0) or 30.0
+
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            raise ValueError(f"OpenCV could not open downloaded video at {video_path}")
+        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or 640
+        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or 360
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or int(duration * fps)
+
+        if interval is None or interval <= 0:
             if duration <= 600:
                 interval = 2.0
             elif duration <= 1800:
@@ -250,36 +376,115 @@ class YouTubeStreamResolver:
                 interval = 4.0
             else:
                 interval = 5.0
-            logger.info(f"Adaptive YouTube frame sampling configured interval: {interval}s based on duration {duration:.1f}s")
 
-        if interval is None or interval <= 0:
-            interval = 2.0
-
-        duration_val = duration if duration is not None else 0.0
-        fps_val = fps if (fps is not None and fps > 0) else 30.0
-        interval_val = interval if (interval is not None and interval > 0) else 2.0
-        total_frames = int(duration_val * fps_val)
-        candidate_count = max(1, int(duration_val / interval_val))
-        estimated_processing_time = candidate_count / 10.0
-        
         metadata = VideoMetadata(
-            video_path=youtube_url,
+            video_path=video_path,
             duration_seconds=duration,
             width=width,
             height=height,
             fps=fps,
             total_frames=total_frames,
-            estimated_processing_time_seconds=estimated_processing_time,
+            estimated_processing_time_seconds=duration / 20.0,
             title=title
         )
-        
-        frame_gen = YouTubeStreamResolver.ffmpeg_stream_processor(
-            stream_url=stream_url,
-            width=width,
-            height=height,
-            fps=fps,
-            extraction_interval=interval
-        )
+
+        def frame_generator():
+            try:
+                frame_step = max(1, int(round(fps * interval)))
+                frame_idx = 0
+                while cap.isOpened():
+                    ret, frame = cap.read()
+                    if not ret or frame is None:
+                        break
+                    timestamp_seconds = frame_idx / fps
+                    yield frame_idx, timestamp_seconds, frame
+                    
+                    if frame_step > 1:
+                        for _ in range(frame_step - 1):
+                            if not cap.grab():
+                                break
+                        frame_idx += frame_step
+                    else:
+                        frame_idx += 1
+            finally:
+                cap.release()
+
+        def cleanup_fn():
+            if os.path.exists(temp_dir):
+                shutil.rmtree(temp_dir, ignore_errors=True)
+
+        return metadata, frame_generator(), cleanup_fn
+
+    @staticmethod
+    def process_youtube_video(
+        youtube_url: str,
+        interval: Optional[float] = None,
+        progress_callback: Optional[Callable[[str], None]] = None
+    ) -> Tuple[VideoMetadata, Generator[Tuple[int, float, np.ndarray], None, None], Callable[[], None]]:
+        """
+        Orchestrates YouTube processing: downloads low-res video for zero-failure frame extraction.
+        """
+        try:
+            return YouTubeStreamResolver.download_and_extract_frames(youtube_url, interval, progress_callback)
+        except Exception as e:
+            logger.warning(f"Download & extract failed, falling back to stream resolver: {e}")
+            meta_dict = YouTubeStreamResolver.get_video_metadata(youtube_url)
+            duration = meta_dict['duration']
+            stream_url = meta_dict['stream_url']
+            width = meta_dict['width']
+            height = meta_dict['height']
+            fps = meta_dict['fps']
+            title = meta_dict.get('title', 'YouTube Video')
+            used_cookies = meta_dict.get('used_cookies', True)
+            used_client = meta_dict.get('used_client', 'android')
+            
+            if duration is None:
+                duration = 0.0
+            if fps is None or fps <= 0:
+                fps = 30.0
+
+            if interval is None or interval <= 0:
+                if duration <= 600:
+                    interval = 2.0
+                elif duration <= 1800:
+                    interval = 3.0
+                elif duration <= 3600:
+                    interval = 4.0
+                else:
+                    interval = 5.0
+
+            duration_val = duration if duration is not None else 0.0
+            fps_val = fps if (fps is not None and fps > 0) else 30.0
+            interval_val = interval if (interval is not None and interval > 0) else 2.0
+            total_frames = int(duration_val * fps_val)
+            candidate_count = max(1, int(duration_val / interval_val))
+            estimated_processing_time = candidate_count / 10.0
+            
+            metadata = VideoMetadata(
+                video_path=youtube_url,
+                duration_seconds=duration,
+                width=width,
+                height=height,
+                fps=fps,
+                total_frames=total_frames,
+                estimated_processing_time_seconds=estimated_processing_time,
+                title=title
+            )
+            
+            frame_gen = YouTubeStreamResolver.ffmpeg_stream_processor(
+                stream_url=stream_url,
+                width=width,
+                height=height,
+                fps=fps,
+                extraction_interval=interval,
+                original_url=youtube_url,
+                used_cookies=used_cookies,
+                used_client=used_client
+            )
+            
+            cleanup_fn = lambda: None
+            return metadata, frame_gen, cleanup_fn
         
         cleanup_fn = lambda: None
         return metadata, frame_gen, cleanup_fn
+

@@ -5,6 +5,11 @@ let activeJobId = null;
 let currentClassId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
+    // Generate a unique session ID for this browser tab instance
+    if (!currentClassId) {
+        currentClassId = crypto.randomUUID();
+    }
+
     // Initial fetch of job history
     fetchJobHistory();
 
@@ -98,8 +103,8 @@ function renderHistoryTable(jobs) {
 async function handleFormSubmit(event) {
     event.preventDefault();
 
-    const classId = document.getElementById("class-id").value.trim();
-    currentClassId = classId;
+    // Use the auto-generated session ID
+    const classId = currentClassId;
 
     const videoUrl = document.getElementById("video-url").value.trim();
     const intervalInput = null;
@@ -127,7 +132,27 @@ async function handleFormSubmit(event) {
 
     const btnSubmit = document.getElementById("btn-submit");
     btnSubmit.disabled = true;
-    btnSubmit.innerHTML = `<span class="loading-spinner"></span> Launching Job...`;
+    btnSubmit.classList.add("launching");
+    btnSubmit.innerHTML = `<span class="rocket">🚀</span> Launching...`;
+
+    // Trigger Cosmos Background Zoom
+    const cosmosBg = document.getElementById("cosmos-bg");
+    if (cosmosBg) {
+        cosmosBg.classList.add("zoomed");
+    }
+
+    // Spawn Flying Rocket
+    const flyingRocket = document.createElement("div");
+    flyingRocket.className = "flying-rocket";
+    flyingRocket.innerText = "🚀";
+    document.body.appendChild(flyingRocket);
+    
+    // Clean up flying rocket after animation completes
+    setTimeout(() => {
+        if (flyingRocket.parentNode) {
+            flyingRocket.parentNode.removeChild(flyingRocket);
+        }
+    }, 3500);
 
     try {
         const response = await fetch(`${API_BASE}/jobs`, {
@@ -150,15 +175,29 @@ async function handleFormSubmit(event) {
         console.error("Job submission failed:", error);
         alert(`Failed to start job: ${error.message}`);
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `Start Extraction`;
+        btnSubmit.classList.remove("launching");
+        btnSubmit.innerHTML = `<span class="rocket">🚀</span> Start Extraction`;
+        
+        // Reset Cosmos Background Zoom
+        const cosmosBg = document.getElementById("cosmos-bg");
+        if (cosmosBg) {
+            cosmosBg.classList.remove("zoomed");
+        }
     }
 }
 
 // Start tracking a running job using WebSockets
+let pollInterval = null;
+
+// Start tracking a running job using WebSockets + REST Polling fallback
 function startTrackingJob(jobId) {
     if (activeWebSocket) {
         activeWebSocket.close();
         activeWebSocket = null;
+    }
+    if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
     }
 
     activeJobId = jobId;
@@ -170,31 +209,46 @@ function startTrackingJob(jobId) {
     document.getElementById("active-job-id").innerText = `JOB ID: ${jobId}`;
     updateTrackerUI(0.0, "pending", 0, "--:--:--", "Initializing worker task...");
 
-    if (!currentClassId) return;
-
     // Connect WebSocket
-    const wsUrl = `ws://localhost:8000/ws/class/${currentClassId}`;
-    activeWebSocket = new WebSocket(wsUrl);
+    const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${wsProtocol}//localhost:8000/jobs/${jobId}/ws`;
+    try {
+        activeWebSocket = new WebSocket(wsUrl);
 
-    activeWebSocket.onmessage = function(event) {
+        activeWebSocket.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.job_id && data.job_id !== activeJobId) return;
+                handleWebSocketMessage(data);
+            } catch (e) {
+                console.error("Error parsing WS message", e);
+            }
+        };
+
+        activeWebSocket.onclose = function() {
+            console.log("WebSocket connection closed.");
+        };
+    } catch (e) {
+        console.warn("WebSocket initialization failed, relying on REST polling:", e);
+    }
+
+    // Poll status via REST fallback every 2 seconds
+    const pollStatus = async () => {
         try {
-            const data = JSON.parse(event.data);
-            
-            // Only update if it's the job we're tracking
-            if (data.job_id && data.job_id !== activeJobId) return;
-            
-            handleWebSocketMessage(data);
+            const res = await fetch(`${API_BASE}/jobs/${jobId}/status`);
+            if (res.ok) {
+                const status = await res.json();
+                handleWebSocketMessage(status);
+            }
         } catch (e) {
-            console.error("Error parsing WS message", e);
+            console.error("Poll status error:", e);
         }
     };
-
-    activeWebSocket.onclose = function() {
-        console.log("WebSocket connection closed.");
-    };
+    pollStatus();
+    pollInterval = setInterval(pollStatus, 2000);
 }
 
-// Handle incoming websocket data instead of polling
+// Handle incoming websocket data or polling updates
 function handleWebSocketMessage(status) {
     try {
         // Ensure data types
@@ -226,6 +280,16 @@ function handleWebSocketMessage(status) {
                 activeWebSocket.close();
                 activeWebSocket = null;
             }
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
+            fetchJobHistory();
+        }
+    } catch (e) {
+        console.error("Error handling status update:", e);
+    }
+}
             activeJobId = null;
 
             if (mainStatus === "completed") {
@@ -265,8 +329,15 @@ function handleWebSocketMessage(status) {
             // Re-enable form
             const btnSubmit = document.getElementById("btn-submit");
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `Start Extraction`;
+            btnSubmit.classList.remove("launching");
+            btnSubmit.innerHTML = `<span class="rocket">🚀</span> Start Extraction`;
             document.getElementById("ingestion-form").reset();
+            
+            // Reset Cosmos Background Zoom
+            const cosmosBg = document.getElementById("cosmos-bg");
+            if (cosmosBg) {
+                cosmosBg.classList.remove("zoomed");
+            }
 
             // Refresh history list
             fetchJobHistory();
@@ -318,7 +389,14 @@ async function handleDeleteJob(jobId) {
             
             const btnSubmit = document.getElementById("btn-submit");
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `Start Extraction`;
+            btnSubmit.classList.remove("launching");
+            btnSubmit.innerHTML = `<span class="rocket">🚀</span> Start Extraction`;
+            
+            // Reset Cosmos Background Zoom
+            const cosmosBg = document.getElementById("cosmos-bg");
+            if (cosmosBg) {
+                cosmosBg.classList.remove("zoomed");
+            }
         }
 
         fetchJobHistory();
